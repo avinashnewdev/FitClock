@@ -13,7 +13,7 @@
         android:pathData="M748,742 L276,318"/>
     <path android:fillColor="#1C1C1C" android:pathData="M262,302 L308,311 L276,347 Z"/>
     <path android:strokeColor="#1C1C1C" android:strokeWidth="12"
-        android:strokeDashArray="26,24" android:fillColor="#00000000"
+        android:fillColor="#00000000"
         android:pathData="M748,722 L750,262"/>
     <path android:fillColor="#1C1C1C" android:pathData="M750,212 L774,252 L726,252 Z"/>
     <path android:fillColor="#1C1C1C"

@@ -1,9 +1,6 @@
 name: FitClock Android Native
 
 on:
-  push:
-    branches:
-      - "native-android/**"
   pull_request:
     branches:
       - main
