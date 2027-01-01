@@ -39,6 +39,6 @@ The current target is Android mobile. The web/desktop deliverables mentioned in 
 6. Keep real device-only and non-visual platform integrations as explicit blockers for a later functional phase.
 
 ## Build setup
-- Android Gradle Plugin 9.6.0; Gradle 9.9.3; Kotlin Compose plugin 2.5.0. CI installs the exact SDK package `platforms;android-37.0` and Build Tools 37.0.0; compileSdkMinor is explicitly 0.
+- Android Gradle Plugin 9.5.3; Gradle 9.6.0; Kotlin Compose plugin 2.5.0. CI installs the exact SDK package `platforms;android-37.0` and Build Tools 36.0.0; compileSdkMinor is explicitly 0.
 - JDK 17; compileSdk 37; targetSdk 36; minSdk 26.
 - CI workflow: `.github/workflows/android-native.yml`.
