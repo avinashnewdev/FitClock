@@ -258,7 +258,6 @@ private fun LineIcon(name: String, tint: Color = MaterialTheme.colorScheme.onSur
         "drop" -> Icons.Outlined.WaterDrop
         "run" -> Icons.Outlined.DirectionsRun
         "insights" -> Icons.Outlined.Insights
-        "battery" -> Icons.Outlined.BatteryStd
         "close" -> Icons.Outlined.Close
         else -> Icons.Outlined.Circle
     }
@@ -401,19 +400,21 @@ private fun ClockScreen(onOpen: (String) -> Unit) {
 
 @Composable
 private fun ClockFace(face: Int, modifier: Modifier = Modifier) {
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    val ink = MaterialTheme.colorScheme.onSurface
     Canvas(modifier) {
         val c = Offset(size.width / 2f, size.height / 2f)
         val radius = size.minDimension * 0.39f
-        drawCircle(MaterialTheme.colorScheme.surfaceVariant, radius, c, style = Stroke(width = 2.dp.toPx()))
-        drawCircle(if (face == 2) Orange.copy(alpha = 0.20f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f), radius * 0.94f, c, style = Stroke(width = if (face == 2) 8.dp.toPx() else 1.dp.toPx()))
+        drawCircle(track, radius, c, style = Stroke(width = 2.dp.toPx()))
+        drawCircle(if (face == 2) Orange.copy(alpha = 0.20f) else ink.copy(alpha = 0.06f), radius * 0.94f, c, style = Stroke(width = if (face == 2) 8.dp.toPx() else 1.dp.toPx()))
         for (i in 0 until 60) {
             val a = Math.toRadians(i * 6.0 - 90.0)
             val outer = radius
             val inner = radius - if (i % 5 == 0) 14.dp.toPx() else 6.dp.toPx()
-            drawLine(MaterialTheme.colorScheme.onSurface.copy(alpha = if (i % 5 == 0) 0.72f else 0.24f), Offset(c.x + cos(a).toFloat() * inner, c.y + sin(a).toFloat() * inner), Offset(c.x + cos(a).toFloat() * outer, c.y + sin(a).toFloat() * outer), if (i % 5 == 0) 2.dp.toPx() else 1.dp.toPx())
+            drawLine(ink.copy(alpha = if (i % 5 == 0) 0.72f else 0.24f), Offset(c.x + cos(a).toFloat() * inner, c.y + sin(a).toFloat() * inner), Offset(c.x + cos(a).toFloat() * outer, c.y + sin(a).toFloat() * outer), if (i % 5 == 0) 2.dp.toPx() else 1.dp.toPx())
         }
-        drawLine(MaterialTheme.colorScheme.onSurface, c, Offset(c.x - radius * 0.38f, c.y - radius * 0.22f), if (face == 3) 7.dp.toPx() else 5.dp.toPx(), cap = StrokeCap.Round)
-        drawLine(MaterialTheme.colorScheme.onSurface, c, Offset(c.x + radius * 0.08f, c.y - radius * 0.62f), 3.dp.toPx(), cap = StrokeCap.Round)
+        drawLine(ink, c, Offset(c.x - radius * 0.38f, c.y - radius * 0.22f), if (face == 3) 7.dp.toPx() else 5.dp.toPx(), cap = StrokeCap.Round)
+        drawLine(ink, c, Offset(c.x + radius * 0.08f, c.y - radius * 0.62f), 3.dp.toPx(), cap = StrokeCap.Round)
         drawLine(Orange, c, Offset(c.x + radius * 0.54f, c.y + radius * 0.08f), 1.5.dp.toPx(), cap = StrokeCap.Round)
         drawCircle(Orange, 5.dp.toPx(), c)
     }
@@ -527,15 +528,17 @@ private fun TimerScreen(onTune: () -> Unit) {
 
 @Composable
 private fun TimerDial(modifier: Modifier = Modifier) {
+    val track = MaterialTheme.colorScheme.surfaceVariant
+    val ink = MaterialTheme.colorScheme.onSurface
     Canvas(modifier) {
         val radius = size.minDimension * 0.43f
         val c = Offset(size.width / 2f, size.height / 2f)
-        drawCircle(MaterialTheme.colorScheme.surfaceVariant, radius, c, style = Stroke(width = 10.dp.toPx()))
+        drawCircle(track, radius, c, style = Stroke(width = 10.dp.toPx()))
         drawArc(Orange, -90f, 108f, false, topLeft = Offset(c.x - radius, c.y - radius), size = Size(radius * 2, radius * 2), style = Stroke(width = 10.dp.toPx(), cap = StrokeCap.Round))
         for (i in 0 until 60) {
             val a = Math.toRadians(i * 6.0 - 90.0)
             val r1 = radius - if (i % 5 == 0) 14.dp.toPx() else 6.dp.toPx()
-            drawLine(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.32f), Offset(c.x + cos(a).toFloat() * r1, c.y + sin(a).toFloat() * r1), Offset(c.x + cos(a).toFloat() * (radius - 1.dp.toPx()), c.y + sin(a).toFloat() * (radius - 1.dp.toPx())), if (i % 5 == 0) 2.dp.toPx() else 1.dp.toPx())
+            drawLine(ink.copy(alpha = 0.32f), Offset(c.x + cos(a).toFloat() * r1, c.y + sin(a).toFloat() * r1), Offset(c.x + cos(a).toFloat() * (radius - 1.dp.toPx()), c.y + sin(a).toFloat() * (radius - 1.dp.toPx())), if (i % 5 == 0) 2.dp.toPx() else 1.dp.toPx())
         }
     }
 }
@@ -1192,11 +1195,12 @@ private fun MiniStat(label: String, value: String, icon: String) {
 
 @Composable
 private fun ProgressRing(modifier: Modifier, progress: Float, value: String, label: String) {
+    val track = MaterialTheme.colorScheme.surfaceVariant
     Box(modifier, contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = 10.dp.toPx()
             val inset = stroke / 2f
-            drawArc(MaterialTheme.colorScheme.surfaceVariant, -90f, 360f, false, Offset(inset, inset), Size(size.width - stroke, size.height - stroke), style = Stroke(stroke))
+            drawArc(track, -90f, 360f, false, Offset(inset, inset), Size(size.width - stroke, size.height - stroke), style = Stroke(stroke))
             drawArc(Orange, -90f, 360f * progress.coerceIn(0f, 1f), false, Offset(inset, inset), Size(size.width - stroke, size.height - stroke), style = Stroke(stroke, cap = StrokeCap.Round))
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
