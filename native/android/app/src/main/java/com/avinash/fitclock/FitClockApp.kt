@@ -33,6 +33,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -103,7 +104,8 @@ fun FitClockApp() {
                                 onColor = { sheet = "color" },
                                 onSetup = { setupComplete = false },
                                 onToast = { toastVisible = true },
-                                onTool = { sheet = "tool" }
+                                onTool = { sheet = "tool" },
+                                onConfirm = { sheet = "confirm" }
                             )
                             else -> ClockScreen(onOpen = { page = it })
                         }
@@ -202,6 +204,7 @@ private fun BottomNavigationBar(current: String, onSelect: (String) -> Unit) {
                     Modifier.weight(1f).clip(RoundedCornerShape(22.dp))
                         .background(if (selected) colors.background else Color.Transparent)
                         .clickable { onSelect(item.label) }
+                        .testTag("nav-${item.label.lowercase()}")
                         .padding(vertical = 7.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -834,7 +837,16 @@ private fun WidgetsScreen(onEdit: () -> Unit) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             WidgetPreview("Digital", selected == "Digital", "09:41", "FRI · 01 JAN") { selected = "Digital" }
             WidgetPreview("Analog", selected == "Analog", "09:41", "FRIDAY") { selected = "Analog" }
+            WidgetPreview("Minimal", selected == "Minimal", "09:41", "ANALOG + TIME") { selected = "Minimal" }
             WidgetPreview("Steps", selected == "Steps", "6,842", "OF 10,000") { selected = "Steps" }
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            WidgetPreview("Flip", selected == "Flip", "09 41", "FRI · 01 JAN") { selected = "Flip" }
+            WidgetPreview("Roman", selected == "Roman", "IX: XLI", "CLASSIC FACE") { selected = "Roman" }
+            WidgetPreview("Next alarm", selected == "Next alarm", "06:30", "MORNING ROUTINE") { selected = "Next alarm" }
+            WidgetPreview("Timer", selected == "Timer", "00:15", "READY") { selected = "Timer" }
+            WidgetPreview("Battery", selected == "Battery", "84%", "DEVICE POWER") { selected = "Battery" }
         }
         SectionHeading("Widget designer", "Customise the look")
         FitCard {
@@ -887,7 +899,8 @@ private fun SettingsScreen(
     onColor: () -> Unit,
     onSetup: () -> Unit,
     onToast: () -> Unit,
-    onTool: () -> Unit
+    onTool: () -> Unit,
+    onConfirm: () -> Unit
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         SectionHeading("Appearance", "Make FitClock feel like yours")
@@ -911,12 +924,13 @@ private fun SettingsScreen(
         FitCard {
             ToggleRow("Haptic feedback", "Touch response", true) {}
             ToggleRow("Show seconds", "Digital clock precision", false) {}
-            SettingsChoiceRow("Time format", "12-hour", "clock", onTool)
+            TimeFormatDropdown()
         }
         SectionHeading("Data", "Manage your information")
         FitCard {
             SettingsChoiceRow("Export preview", "A sample export action", "archive", onToast)
-            SettingsChoiceRow("Clear app data", "Destructive action preview", "trash", onToast, danger = true)
+            SettingsChoiceRow("Reset preferences", "Restore the default appearance", "refresh", onConfirm, danger = true)
+            SettingsChoiceRow("Clear app data", "Show destructive confirmation", "trash", onConfirm, danger = true)
         }
         SectionHeading("Prototype tools", "Preview the requested screens")
         FitCard {
@@ -926,6 +940,50 @@ private fun SettingsScreen(
         }
         Spacer(Modifier.height(12.dp))
         Text("FITClock · DESIGN PREVIEW 1.0", Modifier.fillMaxWidth(), fontSize = 9.sp, color = MaterialTheme.colorScheme.secondary, textAlign = TextAlign.Center, letterSpacing = 1.2.sp)
+    }
+}
+
+@Composable
+private fun TimeFormatDropdown() {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var selected by rememberSaveable { mutableStateOf("12-hour") }
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AccentCircleIcon("clock", 34.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Time format", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+            Text("Choose how time is displayed", fontSize = 10.sp, color = MaterialTheme.colorScheme.secondary)
+        }
+        Box {
+            Row(
+                Modifier.clip(RoundedCornerShape(13.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { expanded = true }
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(selected, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.width(5.dp))
+                LineIcon("chevron", tint = MaterialTheme.colorScheme.secondary, size = 14.dp)
+            }
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                listOf("12-hour", "24-hour").forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(option) },
+                        onClick = { selected = option; expanded = false },
+                        trailingIcon = {
+                            if (selected == option) LineIcon("check", tint = Orange, size = 16.dp)
+                        }
+                    )
+                }
+            }
+        }
     }
 }
 
