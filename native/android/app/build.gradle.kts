@@ -5,6 +5,7 @@ plugins {
 android {
     namespace = "com.avinash.fitclock"
     compileSdk = 37
+    compileSdkMinor = 0
     defaultConfig {
         applicationId = "com.avinash.fitclock"
         minSdk = 26
