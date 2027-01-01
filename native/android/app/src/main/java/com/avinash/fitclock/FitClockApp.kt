@@ -300,7 +300,7 @@ private fun FitClockMark(size: Dp, dark: Boolean) {
             drawPath(hill, if (dark) Color(0xFF2C2C2C) else Color(0xFFDEDEDE))
             drawCircle(Orange, radius = w * 0.40f, center = Offset(w * 0.76f, h * 0.76f))
             drawLine(foreground, Offset(w * 0.75f, h * 0.74f), Offset(w * 0.27f, h * 0.31f), w * 0.018f, cap = StrokeCap.Round)
-            drawLine(foreground, Offset(w * 0.75f, h * 0.72f), Offset(w * 0.75f, h * 0.20f), w * 0.014f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(w * 0.03f, w * 0.025f))
+            drawLine(foreground, Offset(w * 0.75f, h * 0.72f), Offset(w * 0.75f, h * 0.20f), w * 0.014f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(w * 0.03f, w * 0.025f)))
             drawCircle(foreground, w * 0.035f, Offset(w * 0.75f, h * 0.74f))
         }
         Text("10", Modifier.align(Alignment.TopStart).padding(start = size * 0.09f, top = size * 0.08f), fontSize = (size.value * 0.22f).sp, fontWeight = FontWeight.ExtraBold, color = foreground, lineHeight = (size.value * 0.24f).sp)
