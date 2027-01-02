@@ -22,4 +22,26 @@ class FitClockWidgetStylesTest {
     fun unknownPreviewIsNotSilentlyConvertedToDigital() {
         assertNull(FitClockWidgetStyles.fromPreviewLabel("Unknown"))
     }
+
+    @Test
+    fun timerDurationIsBoundedToOneMinuteThroughThreeHours() {
+        assertEquals(60_000L, FitClockTimerMath.clampDurationMillis(-5L))
+        assertEquals(60_000L, FitClockTimerMath.clampDurationMillis(1L))
+        assertEquals(90_000L, FitClockTimerMath.clampDurationMillis(90_000L))
+        assertEquals(10_800_000L, FitClockTimerMath.clampDurationMillis(Long.MAX_VALUE))
+    }
+
+    @Test
+    fun remainingTimeNeverBecomesNegative() {
+        assertEquals(5_000L, FitClockTimerMath.remainingMillis(15_000L, 10_000L))
+        assertEquals(0L, FitClockTimerMath.remainingMillis(10_000L, 15_000L))
+    }
+
+    @Test
+    fun countdownFormatRoundsUpAndSupportsHours() {
+        assertEquals("00:01", FitClockTimerMath.formatDuration(1L))
+        assertEquals("01:00", FitClockTimerMath.formatDuration(60_000L))
+        assertEquals("00:00", FitClockTimerMath.formatDuration(0L))
+        assertEquals("1:00:01", FitClockTimerMath.formatDuration(3_600_001L))
+    }
 }
