@@ -50,3 +50,14 @@ The native branch now includes an Android `AppWidgetProvider`, `RemoteViews` wid
 The provider refreshes for time/date/time-zone and next-alarm changes, after reboot/app replacement, and via Android's 30-minute periodic widget update. The Steps tile explicitly says tracking is not connected; it does not invent step counts.
 
 **Not yet verified:** this is a source-level implementation until the new CI run completes and the widget is placed, resized and exercised in an emulator/physical launcher. Background timer widget, real step sensors/Health Connect, flip/Roman launcher styles, and full designer controls remain outstanding. See [HOME_SCREEN_WIDGETS.md](../docs/HOME_SCREEN_WIDGETS.md).
+
+
+### Widget CI verification — 2 January 2027
+
+- Workflow run [#19 / 53256327401](https://github.com/avinashnewdev/FitClock/actions/runs/53256327401): **success**.
+- Android resource processing, Kotlin compilation, `assembleDebug`, `assembleDebugAndroidTest` and `lintDebug`: successful.
+- `testDebugUnitTest`: `NO-SOURCE`; no JVM unit-test methods ran.
+- Instrumentation test APK compiled; instrumentation tests were **not executed** on an emulator or device.
+- Artifact `fitclock-debug-apk`: 18,270,043 bytes; SHA-256 `b36c3050ffeef65835a18b6164741e533cf6ebf8f1163043761f203c0430258f`; expires 16 January 2027 at 05:52 UTC.
+
+The CI result confirms that the launcher widget code compiles, passes lint and packages successfully. It does not certify launcher pinning, widget rendering, resizing, battery updates or reboot restoration on a real device.
