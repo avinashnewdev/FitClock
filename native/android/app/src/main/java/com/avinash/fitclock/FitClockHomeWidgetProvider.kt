@@ -255,6 +255,13 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
             pendingIntent.cancel()
         }
 
+        private fun timerButtonBackground(accent: Int): Int = when (accent) {
+            FitClockWidgetDesignerOptions.ACCENT_BLUE -> R.drawable.fitclock_timer_button_blue
+            FitClockWidgetDesignerOptions.ACCENT_GREEN -> R.drawable.fitclock_timer_button_green
+            FitClockWidgetDesignerOptions.ACCENT_VIOLET -> R.drawable.fitclock_timer_button_violet
+            else -> R.drawable.fitclock_timer_button_orange
+        }
+
         private fun widgetBackground(dark: Boolean, radiusDp: Int): Int = when (radiusDp) {
             in 0..17 -> if (dark) R.drawable.fitclock_widget_background_dark_small else R.drawable.fitclock_widget_background_small
             in 25..30 -> if (dark) R.drawable.fitclock_widget_background_dark_large else R.drawable.fitclock_widget_background_large
@@ -289,7 +296,7 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
             views.setTextViewTextSize(R.id.widget_timer_chronometer, android.util.TypedValue.COMPLEX_UNIT_SP, (fontSize - 2).toFloat())
             views.setTextViewTextSize(R.id.widget_value, android.util.TypedValue.COMPLEX_UNIT_SP, fontSize.toFloat())
             views.setTextColor(R.id.widget_timer_toggle, 0xFFFFFFFF.toInt())
-            views.setInt(R.id.widget_timer_toggle, "setBackgroundColor", accent)
+            views.setInt(R.id.widget_timer_toggle, "setBackgroundResource", timerButtonBackground(accent))
             if (android.os.Build.VERSION.SDK_INT >= 31) {
                 val accentList = android.content.res.ColorStateList.valueOf(accent)
                 listOf(
