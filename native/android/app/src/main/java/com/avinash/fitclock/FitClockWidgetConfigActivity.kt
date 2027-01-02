@@ -45,6 +45,7 @@ class FitClockWidgetConfigActivity : Activity() {
         val savedRadius = preferences.getInt("radius_$appWidgetId", FitClockHomeWidgetProvider.DEFAULT_RADIUS_DP)
         val savedFontSize = preferences.getInt("font_size_$appWidgetId", FitClockHomeWidgetProvider.DEFAULT_FONT_SIZE_SP)
         val savedShowDate = preferences.getBoolean("show_date_$appWidgetId", true)
+        val savedDarkTheme = preferences.getBoolean("dark_$appWidgetId", false)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -123,7 +124,8 @@ class FitClockWidgetConfigActivity : Activity() {
         val accentGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         accentOptions.forEach { option ->
             accentGroup.addView(RadioButton(this).apply {
-                id = option.color
+                id = View.generateViewId()
+                tag = option.color
                 text = option.label
                 textSize = 14f
                 setTextColor(Color.rgb(30, 30, 30))
@@ -181,7 +183,7 @@ class FitClockWidgetConfigActivity : Activity() {
             textSize = 14f
             setTextColor(Color.rgb(30, 30, 30))
             buttonTintList = ColorStateList.valueOf(Color.rgb(242, 96, 31))
-            isChecked = false
+            isChecked = !savedDarkTheme
         })
         themeGroup.addView(RadioButton(this).apply {
             id = darkId
@@ -189,7 +191,7 @@ class FitClockWidgetConfigActivity : Activity() {
             textSize = 14f
             setTextColor(Color.rgb(30, 30, 30))
             buttonTintList = ColorStateList.valueOf(Color.rgb(242, 96, 31))
-            isChecked = true
+            isChecked = savedDarkTheme
         })
         root.addView(themeGroup, matchWidthWrap())
 
@@ -202,8 +204,8 @@ class FitClockWidgetConfigActivity : Activity() {
             setOnClickListener {
                 val selected = styleGroup.findViewById<RadioButton>(styleGroup.checkedRadioButtonId)
                     ?.tag as? String ?: requestedStyle
-                val accent = accentOptions.firstOrNull { it.color == accentGroup.checkedRadioButtonId }
-                    ?.color ?: FitClockHomeWidgetProvider.DEFAULT_ACCENT
+                val accent = (accentGroup.findViewById<RadioButton>(accentGroup.checkedRadioButtonId)
+                    ?.tag as? Int) ?: FitClockHomeWidgetProvider.DEFAULT_ACCENT
                 val radius = radiusGroup.checkedRadioButtonId.takeIf { it in setOf(14, 22, 30) } ?: 22
                 val fontSize = fontGroup.checkedRadioButtonId.takeIf { it in setOf(30, 34, 42) } ?: 34
                 FitClockHomeWidgetProvider.updateWidget(
