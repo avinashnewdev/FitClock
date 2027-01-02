@@ -26,4 +26,12 @@ class FitClockLaunchTest {
         composeRule.onNodeWithTag("nav-habits").performClick()
         composeRule.onNodeWithText("Your habits").assertIsDisplayed()
     }
+    @Test
+    fun widgetGalleryOffersLauncherWidget() {
+        composeRule.onNodeWithText("Continue").performClick()
+        composeRule.onNodeWithTag("nav-widgets").performClick()
+        composeRule.onNodeWithText("Real Android launcher widget").assertIsDisplayed()
+        composeRule.onNodeWithText("Add to home screen").assertIsDisplayed()
+    }
 }
+
