@@ -1,2 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources><string name="app_name">FitClock</string></resources>
+<resources><string name="app_name">FitClock</string>    <string name="widget_name">FitClock</string>
+    <string name="widget_description">Live clock, next alarm, battery and FitClock shortcuts for your home screen.</string>
+</resources>
