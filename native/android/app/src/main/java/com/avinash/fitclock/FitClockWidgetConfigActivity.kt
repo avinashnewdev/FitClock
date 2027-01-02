@@ -10,11 +10,13 @@ import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.NumberPicker
 import android.widget.RadioButton
 import android.widget.RadioGroup
+import android.widget.ScrollView
 import android.widget.TextView
 
-/** Per-widget style and light/dark configuration screen. */
+/** Per-widget style, duration and light/dark configuration screen. */
 class FitClockWidgetConfigActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,6 +63,7 @@ class FitClockWidgetConfigActivity : Activity() {
             "Analog clock" to FitClockHomeWidgetProvider.STYLE_ANALOG,
             "Roman analog" to FitClockHomeWidgetProvider.STYLE_ROMAN,
             "Flip-style digital" to FitClockHomeWidgetProvider.STYLE_FLIP,
+            "Timer countdown" to FitClockHomeWidgetProvider.STYLE_TIMER,
             "Next alarm" to FitClockHomeWidgetProvider.STYLE_NEXT_ALARM,
             "Battery" to FitClockHomeWidgetProvider.STYLE_BATTERY,
             "Steps · setup required" to FitClockHomeWidgetProvider.STYLE_STEPS
@@ -78,6 +81,39 @@ class FitClockWidgetConfigActivity : Activity() {
             })
         }
         root.addView(styleGroup, matchWidthWrap())
+
+        val durationPanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = if (requestedStyle == FitClockHomeWidgetProvider.STYLE_TIMER) View.VISIBLE else View.GONE
+        }
+        durationPanel.addView(TextView(this).apply {
+            text = "COUNTDOWN LENGTH · MINUTES"
+            textSize = 10f
+            letterSpacing = 0.12f
+            setTextColor(Color.rgb(125, 122, 113))
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
+            setPadding(0, dp(14), 0, dp(4))
+        }, matchWidthWrap())
+        val durationPicker = NumberPicker(this).apply {
+            minValue = 1
+            maxValue = 180
+            value = 15
+            wrapSelectorWheel = false
+            contentDescription = "Countdown duration in minutes"
+        }
+        durationPanel.addView(durationPicker, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            dp(116)
+        ))
+        root.addView(durationPanel, matchWidthWrap())
+        styleGroup.setOnCheckedChangeListener { group, checkedId ->
+            val selected = group.findViewById<RadioButton>(checkedId)?.tag as? String
+            durationPanel.visibility = if (selected == FitClockHomeWidgetProvider.STYLE_TIMER) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
+        }
 
         addSectionTitle(root, "WIDGET APPEARANCE")
         val themeGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
@@ -113,7 +149,12 @@ class FitClockWidgetConfigActivity : Activity() {
                     context = this@FitClockWidgetConfigActivity,
                     appWidgetId = appWidgetId,
                     style = selected,
-                    darkTheme = themeGroup.checkedRadioButtonId == darkId
+                    darkTheme = themeGroup.checkedRadioButtonId == darkId,
+                    timerDurationMillis = if (selected == FitClockHomeWidgetProvider.STYLE_TIMER) {
+                        durationPicker.value * 60_000L
+                    } else {
+                        null
+                    }
                 )
                 setResult(
                     RESULT_OK,
@@ -123,7 +164,11 @@ class FitClockWidgetConfigActivity : Activity() {
             }
         }, matchWidthWrap().apply { topMargin = dp(22) })
 
-        setContentView(root)
+        val scrollView = ScrollView(this).apply {
+            isFillViewport = true
+            addView(root)
+        }
+        setContentView(scrollView)
     }
 
     private fun addSectionTitle(parent: LinearLayout, title: String) {
