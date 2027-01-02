@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -106,7 +107,9 @@ fun FitClockApp() {
                             "Habits" -> HabitsScreen(onAdd = { sheet = "habit" })
                             "Widgets" -> WidgetsScreen(
                                 onEdit = { sheet = "widget" },
-                                onPinWidget = { requestFitClockHomeWidget(widgetContext, selected) }
+                                onPinWidget = { previewStyle ->
+                                    requestFitClockHomeWidget(widgetContext, previewStyle)
+                                }
                             )
                             "Settings" -> SettingsScreen(
                                 dark = dark,
@@ -878,7 +881,7 @@ private fun HabitCard(title: String, subtitle: String, streak: String, done: Boo
 }
 
 @Composable
-private fun WidgetsScreen(onEdit: () -> Unit, onPinWidget: () -> Unit) {
+private fun WidgetsScreen(onEdit: () -> Unit, onPinWidget: (String) -> Unit) {
     var selected by rememberSaveable { mutableStateOf("Digital") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         SectionHeading("Home-screen widgets", "Pick a style to preview")
@@ -890,7 +893,7 @@ private fun WidgetsScreen(onEdit: () -> Unit, onPinWidget: () -> Unit) {
                 fontSize = 11.sp
             )
             Spacer(Modifier.height(12.dp))
-            PrimaryButton("Add to home screen", Modifier.fillMaxWidth(), onPinWidget, accent = true)
+            PrimaryButton("Add to home screen", Modifier.fillMaxWidth(), { onPinWidget(selected) }, accent = true)
             Text(
                 "The launcher may ask you to confirm placement and widget style.",
                 color = MaterialTheme.colorScheme.secondary,
