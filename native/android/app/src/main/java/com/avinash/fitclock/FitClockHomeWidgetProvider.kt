@@ -15,9 +15,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Launcher widgets rendered with native Android RemoteViews. */
+/** Launcher widgets rendered by Android RemoteViews, not an in-app preview. */
 class FitClockHomeWidgetProvider : AppWidgetProvider() {
-
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { updateWidget(context, it) }
     }
@@ -42,9 +41,12 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
         const val STYLE_DIGITAL = "digital"
         const val STYLE_MINIMAL = "minimal"
         const val STYLE_ANALOG = "analog"
+        const val STYLE_ROMAN = "roman"
+        const val STYLE_FLIP = "flip"
         const val STYLE_NEXT_ALARM = "next_alarm"
         const val STYLE_BATTERY = "battery"
         const val STYLE_STEPS = "steps"
+        const val EXTRA_REQUESTED_STYLE = "com.avinash.fitclock.extra.REQUESTED_WIDGET_STYLE"
 
         private const val PREFERENCES = "fitclock_home_widget_preferences"
         private const val DEFAULT_STYLE = STYLE_DIGITAL
@@ -86,8 +88,8 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
 
         private fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
-            val component = ComponentName(context, FitClockHomeWidgetProvider::class.java)
-            manager.getAppWidgetIds(component).forEach { updateWidget(context, it) }
+            val provider = ComponentName(context, FitClockHomeWidgetProvider::class.java)
+            manager.getAppWidgetIds(provider).forEach { updateWidget(context, it) }
         }
 
         private fun buildRemoteViews(
@@ -106,14 +108,18 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
             }
 
             views.setInt(R.id.widget_root, "setBackgroundResource", background)
-            views.setTextColor(R.id.widget_brand, ink)
-            views.setTextColor(R.id.widget_time, ink)
-            views.setTextColor(R.id.widget_value, ink)
-            views.setTextColor(R.id.widget_subtitle, muted)
-            views.setTextColor(R.id.widget_detail, muted)
+            listOf(
+                R.id.widget_brand, R.id.widget_time, R.id.widget_flip_time,
+                R.id.widget_value, R.id.widget_subtitle, R.id.widget_detail,
+                R.id.roman_12, R.id.roman_3, R.id.roman_6, R.id.roman_9
+            ).forEach { id ->
+                runCatching { views.setTextColor(id, if (id == R.id.widget_subtitle || id == R.id.widget_detail) muted else ink) }
+            }
             views.setViewVisibility(R.id.widget_time, View.GONE)
+            views.setViewVisibility(R.id.widget_flip_time, View.GONE)
             views.setViewVisibility(R.id.widget_value, View.GONE)
             views.setViewVisibility(R.id.widget_analog, View.GONE)
+            views.setViewVisibility(R.id.widget_roman, View.GONE)
             views.setViewVisibility(R.id.widget_brand, View.VISIBLE)
             views.setViewVisibility(R.id.widget_subtitle, View.VISIBLE)
             views.setViewVisibility(R.id.widget_detail, View.VISIBLE)
@@ -130,6 +136,22 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
                     views.setViewVisibility(R.id.widget_analog, View.VISIBLE)
                     views.setTextViewText(R.id.widget_subtitle, dateLabel())
                     views.setTextViewText(R.id.widget_detail, "FITCLOCK")
+                }
+                STYLE_ROMAN -> {
+                    views.setViewVisibility(R.id.widget_brand, View.GONE)
+                    views.setViewVisibility(R.id.widget_roman, View.VISIBLE)
+                    views.setTextColor(R.id.roman_12, ink)
+                    views.setTextColor(R.id.roman_3, ink)
+                    views.setTextColor(R.id.roman_6, ink)
+                    views.setTextColor(R.id.roman_9, ink)
+                    views.setTextViewText(R.id.widget_subtitle, dateLabel())
+                    views.setTextViewText(R.id.widget_detail, "ROMAN ANALOG")
+                }
+                STYLE_FLIP -> {
+                    views.setTextViewText(R.id.widget_brand, "FLIP DIGITAL")
+                    views.setViewVisibility(R.id.widget_flip_time, View.VISIBLE)
+                    views.setTextViewText(R.id.widget_subtitle, dateLabel())
+                    views.setTextViewText(R.id.widget_detail, "LIVE CLOCK DISPLAY")
                 }
                 STYLE_NEXT_ALARM -> {
                     views.setTextViewText(R.id.widget_brand, "NEXT ALARM")
@@ -183,7 +205,9 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
             launchIntent.action = ACTION_OPEN_APP
             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             val clickIntent = PendingIntent.getActivity(
-                context, appWidgetId, launchIntent,
+                context,
+                appWidgetId,
+                launchIntent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_root, clickIntent)
