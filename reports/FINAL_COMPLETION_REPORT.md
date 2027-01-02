@@ -61,3 +61,14 @@ The provider refreshes for time/date/time-zone and next-alarm changes, after reb
 - Artifact `fitclock-debug-apk`: 18,270,043 bytes; SHA-256 `b36c3050ffeef65835a18b6164741e533cf6ebf8f1163043761f203c0430258f`; expires 16 January 2027 at 05:52 UTC.
 
 The CI result confirms that the launcher widget code compiles, passes lint and packages successfully. It does not certify launcher pinning, widget rendering, resizing, battery updates or reboot restoration on a real device.
+
+
+## Widget style-selection and launcher variants — 2 January 2027
+
+The pin flow now passes the selected gallery style into a mutable, explicit success-callback PendingIntent. On successful pin, the callback opens `FitClockWidgetConfigActivity` with the widget ID and selected style; the style is preselected in the form. The activity is also declared with the `APPWIDGET_CONFIGURE` action for the manual launcher picker flow.
+
+Added launcher rendering for:
+- Roman analog: Android analog hands with a Roman numeral overlay.
+- Flip-style digital: live `TextClock` in a dark, flip-inspired panel (not a mechanical flip animation).
+
+The gallery-to-launcher style mapping is covered by JVM unit tests. The Timer gallery card is labelled preview-only and is explicitly rejected by the launcher pin action until a true background countdown exists. Step data remains a clearly labelled not-connected state.
