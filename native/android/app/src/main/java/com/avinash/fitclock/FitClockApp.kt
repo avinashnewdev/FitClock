@@ -167,17 +167,7 @@ private fun requestFitClockHomeWidget(context: Context, previewStyle: String) {
         ).show()
         return
     }
-    val requestedStyle = when (previewStyle) {
-        "Digital" -> FitClockHomeWidgetProvider.STYLE_DIGITAL
-        "Minimal" -> FitClockHomeWidgetProvider.STYLE_MINIMAL
-        "Analog" -> FitClockHomeWidgetProvider.STYLE_ANALOG
-        "Flip" -> FitClockHomeWidgetProvider.STYLE_FLIP
-        "Roman" -> FitClockHomeWidgetProvider.STYLE_ROMAN
-        "Steps" -> FitClockHomeWidgetProvider.STYLE_STEPS
-        "Next alarm" -> FitClockHomeWidgetProvider.STYLE_NEXT_ALARM
-        "Battery" -> FitClockHomeWidgetProvider.STYLE_BATTERY
-        else -> null
-    }
+    val requestedStyle = FitClockWidgetStyles.fromPreviewLabel(previewStyle)
     if (requestedStyle == null) {
         Toast.makeText(
             context,
