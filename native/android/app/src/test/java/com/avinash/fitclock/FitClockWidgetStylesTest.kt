@@ -44,4 +44,26 @@ class FitClockWidgetStylesTest {
         assertEquals("00:00", FitClockTimerMath.formatDuration(0L))
         assertEquals("1:00:01", FitClockTimerMath.formatDuration(3_600_001L))
     }
+
+    @Test
+    fun widgetDesignerAcceptsOnlySupportedAccentColours() {
+        assertEquals(
+            FitClockWidgetDesignerOptions.ACCENT_BLUE,
+            FitClockWidgetDesignerOptions.normalizeAccent(FitClockWidgetDesignerOptions.ACCENT_BLUE)
+        )
+        assertEquals(
+            FitClockWidgetDesignerOptions.ACCENT_ORANGE,
+            FitClockWidgetDesignerOptions.normalizeAccent(0xFF00AA55.toInt())
+        )
+    }
+
+    @Test
+    fun widgetDesignerNormalizesRadiusAndTypography() {
+        assertEquals(14, FitClockWidgetDesignerOptions.normalizeRadiusDp(14))
+        assertEquals(22, FitClockWidgetDesignerOptions.normalizeRadiusDp(21))
+        assertEquals(30, FitClockWidgetDesignerOptions.normalizeRadiusDp(30))
+        assertEquals(30, FitClockWidgetDesignerOptions.normalizeFontSizeSp(30))
+        assertEquals(34, FitClockWidgetDesignerOptions.normalizeFontSizeSp(32))
+        assertEquals(42, FitClockWidgetDesignerOptions.normalizeFontSizeSp(42))
+    }
 }
