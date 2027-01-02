@@ -284,7 +284,6 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
             val background = widgetBackground(darkTheme, radius)
 
             views.setInt(R.id.widget_root, "setBackgroundResource", background)
-            views.setTextColor(R.id.widget_brand, accent)
             views.setTextViewTextSize(R.id.widget_time, android.util.TypedValue.COMPLEX_UNIT_SP, fontSize.toFloat())
             views.setTextViewTextSize(R.id.widget_flip_time, android.util.TypedValue.COMPLEX_UNIT_SP, (fontSize - 5).coerceAtLeast(24).toFloat())
             views.setTextViewTextSize(R.id.widget_timer_chronometer, android.util.TypedValue.COMPLEX_UNIT_SP, (fontSize - 2).toFloat())
