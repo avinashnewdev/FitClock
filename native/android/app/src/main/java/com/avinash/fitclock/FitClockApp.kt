@@ -911,7 +911,7 @@ private fun WidgetsScreen(onEdit: () -> Unit, onPinWidget: (String) -> Unit) {
             WidgetPreview("Flip", selected == "Flip", "09:41", "FLIP-STYLE PANEL") { selected = "Flip" }
             WidgetPreview("Roman", selected == "Roman", "XII", "ROMAN ANALOG DIAL") { selected = "Roman" }
             WidgetPreview("Next alarm", selected == "Next alarm", "06:30", "MORNING ROUTINE") { selected = "Next alarm" }
-            WidgetPreview("Timer", selected == "Timer", "00:15", "PREVIEW ONLY") { selected = "Timer" }
+            WidgetPreview("Timer", selected == "Timer", "15:00", "COUNTDOWN READY") { selected = "Timer" }
             WidgetPreview("Battery", selected == "Battery", "84%", "DEVICE POWER") { selected = "Battery" }
         }
         SectionHeading("Widget designer", "Customise the look")
