@@ -1,5 +1,9 @@
 package com.avinash.fitclock
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,6 +37,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,6 +64,7 @@ private data class NavItem(val label: String, val icon: String)
 
 @Composable
 fun FitClockApp() {
+    val widgetContext = LocalContext.current
     var dark by rememberSaveable { mutableStateOf(false) }
     var setupComplete by rememberSaveable { mutableStateOf(false) }
     var page by rememberSaveable { mutableStateOf("Clock") }
@@ -97,7 +103,10 @@ fun FitClockApp() {
                             "Calendar" -> CalendarScreen(onAdd = { sheet = "event" })
                             "Fitness" -> FitnessScreen(onSteps = { page = "Steps" })
                             "Habits" -> HabitsScreen(onAdd = { sheet = "habit" })
-                            "Widgets" -> WidgetsScreen(onEdit = { sheet = "widget" })
+                            "Widgets" -> WidgetsScreen(
+                                onEdit = { sheet = "widget" },
+                                onPinWidget = { requestFitClockHomeWidget(widgetContext) }
+                            )
                             "Settings" -> SettingsScreen(
                                 dark = dark,
                                 onTheme = { dark = it },
@@ -144,6 +153,26 @@ fun FitClockApp() {
             }
         }
     }
+}
+
+private fun requestFitClockHomeWidget(context: Context) {
+    val manager = AppWidgetManager.getInstance(context)
+    val provider = ComponentName(context, FitClockHomeWidgetProvider::class.java)
+    if (!manager.isRequestPinAppWidgetSupported) {
+        Toast.makeText(
+            context,
+            "Open your launcher's widget picker and choose FitClock.",
+            Toast.LENGTH_LONG
+        ).show()
+        return
+    }
+    val accepted = manager.requestPinAppWidget(provider, null, null)
+    val message = if (accepted) {
+        "Confirm the FitClock widget on your home screen."
+    } else {
+        "Your launcher did not accept the widget request. Use its widget picker."
+    }
+    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
 }
 
 private fun sectionFor(page: String): String = when (page) {
@@ -830,10 +859,25 @@ private fun HabitCard(title: String, subtitle: String, streak: String, done: Boo
 }
 
 @Composable
-private fun WidgetsScreen(onEdit: () -> Unit) {
+private fun WidgetsScreen(onEdit: () -> Unit, onPinWidget: () -> Unit) {
     var selected by rememberSaveable { mutableStateOf("Digital") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
         SectionHeading("Home-screen widgets", "Pick a style to preview")
+        FitCard {
+            Text("Real Android launcher widget", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "Add a live clock, analog face, next alarm or device battery tile to your phone's home screen.",
+                color = MaterialTheme.colorScheme.secondary,
+                fontSize = 11.sp
+            )
+            Spacer(Modifier.height(12.dp))
+            PrimaryButton("Add to home screen", Modifier.fillMaxWidth(), onPinWidget, accent = true)
+            Text(
+                "The launcher may ask you to confirm placement and widget style.",
+                color = MaterialTheme.colorScheme.secondary,
+                fontSize = 10.sp
+            )
+        }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             WidgetPreview("Digital", selected == "Digital", "09:41", "FRI · 01 JAN") { selected = "Digital" }
             WidgetPreview("Analog", selected == "Analog", "09:41", "FRIDAY") { selected = "Analog" }
