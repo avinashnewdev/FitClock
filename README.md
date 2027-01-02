@@ -25,7 +25,7 @@
 
 **FitClock** brings time tools, daily movement and habit tracking together in one calm, minimal interface. This repository preserves the original HTML reference and brand artwork and contains a native Android implementation workspace built with **Kotlin + Jetpack Compose**.
 
-> **Current milestone: Native Android visual prototype with real launcher-widget support in source — runtime acceptance pending.** The interface screens and preview interactions are present. Digital, minimal, analog, Roman-numeral analog and flip-style digital widgets, plus system next-alarm, battery and clearly labelled step-tracking setup widgets, are implemented through Android App Widgets. Production alarm scheduling, background timers, live step sensors/Health Connect, persistent app data and other device services are still separate implementation work.
+> **Current milestone: Native Android visual prototype with real launcher-widget support in source — runtime acceptance pending.** The interface screens and preview interactions are present. Digital, minimal, analog, Roman-numeral analog and flip-style digital widgets, a configurable Timer countdown, plus system next-alarm, battery and clearly labelled step-tracking setup widgets, are implemented through Android App Widgets. Production alarm scheduling, background timers, live step sensors/Health Connect, persistent app data and other device services are still separate implementation work.
 
 ## Native Android build
 
@@ -40,7 +40,7 @@ The latest GitHub Actions run for the launcher-widget implementation completed s
 - Artifact SHA-256: `b36c3050ffeef65835a18b6164741e533cf6ebf8f1163043761f203c0430258f`.
 - The artifact expires on **16 January 2027** (05:52 UTC).
 
-The workflow completed Android resource processing, Kotlin compilation, debug APK assembly, lint and Android instrumentation-test APK compilation. The new gallery-to-launcher style mapping now has JVM unit-test coverage and is included in the next CI run. Compose instrumentation tests are compiled but have **not** been executed on an emulator or physical device. This is a debug build, not a signed production release.
+The earlier widget milestone passed resource processing, Kotlin compilation, lint, debug APK assembly and instrumentation-test APK compilation. The current update adds live countdown state/controls, nine-style mapping tests and manifest instrumentation checks; its CI verification is pending. Instrumentation tests have **not** been executed on an emulator or physical device. This is a debug build, not a signed production release.
 
 </details>
 
@@ -59,11 +59,11 @@ The workflow completed Android resource processing, Kotlin compilation, debug AP
 | Fitness | Body profile, BMI, workout selection, history and weekly calorie chart |
 | Calendar | Month grid, event dots, selected day, event list and event-sheet preview |
 | Habits | Daily progress, 30-day status grid, categories, streaks and habit cards |
-| Widgets | Nine in-app style previews; eight launcher styles wired: digital, minimal, analog, Roman analog, flip-style digital, next alarm, battery and steps setup state |
+| Widgets | Nine in-app style previews; nine launcher styles wired: digital, minimal, analog, Roman analog, flip-style digital, timer countdown, next alarm, battery and steps setup state |
 | Settings | Light/dark appearance, accent, tools, preferences and data actions |
 | Shared UI | Cards, chips, segmented controls, switches, sliders, steppers, dropdown, toast and modal/bottom-sheet previews |
 
-The six main mobile navigation areas are Clock, Calendar, Fitness, Habits, Widgets and Settings. Alarm, Timer and Stopwatch are opened from Clock; Steps is opened from Fitness. On the Widgets screen, **Add to home screen** asks a supported Android launcher to pin a widget; the selected gallery style is passed into the success callback and preselected in the widget configuration screen. The user can change style and warm-light/graphite appearance before saving. The next-alarm tile reads Android’s system next-alarm setting. The step widget deliberately says tracking is not connected rather than showing a fake step count.
+The six main mobile navigation areas are Clock, Calendar, Fitness, Habits, Widgets and Settings. Alarm, Timer and Stopwatch are opened from Clock; Steps is opened from Fitness. On the Widgets screen, **Add to home screen** asks a supported Android launcher to pin a widget; the selected gallery style is passed into the success callback and preselected in the widget configuration screen. The user can change style and warm-light/graphite appearance before saving. The next-alarm tile reads Android’s system next-alarm setting. The Timer widget has a per-widget 1–180 minute duration plus Start/Pause/Reset controls. Its completion refresh is inexact and may be delayed by power saving; it has no completion sound or notification yet. The step widget deliberately says tracking is not connected rather than showing a fake step count.
 
 ### Design and brand files
 
@@ -157,7 +157,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Android home-screen widgets
 
-The app registers an Android `AppWidgetProvider` and uses a mutable success callback to open its configuration activity after the launcher accepts a pin request. The selected preview style is preselected in the configuration activity. The widget uses platform `RemoteViews` rather than an in-app mock: `TextClock` updates digital and flip-style displays, `AnalogClock` supplies analog hands, a Roman-numeral overlay creates the classic dial, Android `AlarmManager` supplies the next scheduled alarm, and `BatteryManager` supplies the battery percentage. Each placed widget has its own style and light/dark preference. The widget refreshes on time/date/time-zone and next-alarm changes, after reboot/app replacement, and through the platform 30-minute periodic update. Tap a widget to open FitClock. The step style is a setup-state placeholder until real sensor/Health Connect step data is implemented.
+The app registers an Android `AppWidgetProvider` and uses a mutable success callback to open its configuration activity after the launcher accepts a pin request. The selected preview style is preselected in the configuration activity. The widget uses platform `RemoteViews`: `TextClock` updates digital and flip-style displays, `AnalogClock` supplies analog hands, a Roman-numeral overlay creates the classic dial, `Chronometer` renders the Timer countdown, Android `AlarmManager` supplies the next scheduled alarm and an inexact Timer completion refresh, and `BatteryManager` supplies the battery percentage. Each placed widget has its own style and light/dark preference. Timer completion does not yet ring or post a notification. The widget refreshes on time/date/time-zone and next-alarm changes, after reboot/app replacement, and through the platform 30-minute periodic update. Tap a widget to open FitClock. The step style is a setup-state placeholder until real sensor/Health Connect step data is implemented.
 
 See [home-screen widget implementation notes](./docs/HOME_SCREEN_WIDGETS.md).
 
@@ -185,13 +185,14 @@ This milestone is a **visual prototype**, not a claim that every feature in the 
 | Light and dark themes | Implemented in source |
 | Debug APK build and lint | CI passed for the recorded source commit |
 | Runtime emulator navigation and screenshots | Pending |
-| Real alarm scheduling and background timers | Not implemented in this visual milestone |
+| Real in-app alarm scheduling and in-app Timer screen execution | Not implemented in this visual milestone |
 | Real step counting, sensors and Health Connect | Not implemented in this visual milestone |
 | Notification delivery and persistent app data | Not implemented in this visual milestone |
-| Android launcher widget framework and pin/configuration flow | Implemented in source; launcher/device acceptance pending |
+| Android launcher widget framework, pin/configuration flow and nine style renderers | Implemented in source; launcher/device acceptance pending |
+| Home-screen timer countdown with per-widget duration and controls | Implemented in source; Doze, reset and completion behavior need device acceptance |
 | Live step sensor/Health Connect data inside the step widget | Not implemented; widget shows setup-needed state |
-| Alarm/timer scheduling, persistent data and other service integrations | Not implemented in this visual milestone |
-| Widget preview-to-config style mapping unit tests | Added; latest CI pending |
+| Exact timer completion sound/notification and production in-app alarm/timer services | Not implemented in this visual milestone |
+| Widget preview-to-config style mapping JVM tests and private timer receiver registration test | Added; latest CI pending |
 | TalkBack, launcher placement/resize/reboot acceptance, device tests and release signing | Pending |
 | Web desktop/tablet application | Design-reference scope only; not implemented in this Android project |
 
