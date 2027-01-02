@@ -1,8 +1,7 @@
 package com.avinash.fitclock
 
 /**
- * Keeps the styles offered by the in-app gallery aligned with styles that the
- * native Android launcher provider can actually render.
+ * Keeps the in-app gallery aligned with styles supported by the native launcher provider.
  */
 internal object FitClockWidgetStyles {
     fun fromPreviewLabel(label: String): String? = when (label) {
@@ -11,6 +10,7 @@ internal object FitClockWidgetStyles {
         "Analog" -> FitClockHomeWidgetProvider.STYLE_ANALOG
         "Flip" -> FitClockHomeWidgetProvider.STYLE_FLIP
         "Roman" -> FitClockHomeWidgetProvider.STYLE_ROMAN
+        "Timer" -> FitClockHomeWidgetProvider.STYLE_TIMER
         "Steps" -> FitClockHomeWidgetProvider.STYLE_STEPS
         "Next alarm" -> FitClockHomeWidgetProvider.STYLE_NEXT_ALARM
         "Battery" -> FitClockHomeWidgetProvider.STYLE_BATTERY
