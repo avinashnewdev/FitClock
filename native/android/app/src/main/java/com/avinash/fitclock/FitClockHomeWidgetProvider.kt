@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.BatteryManager
+import android.os.SystemClock
 import android.text.format.DateFormat
 import android.view.View
 import android.widget.RemoteViews
@@ -15,7 +16,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Launcher widgets rendered by Android RemoteViews, not an in-app preview. */
+/** Launcher widgets rendered by Android RemoteViews, not in-app preview cards. */
 class FitClockHomeWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         ids.forEach { updateWidget(context, it) }
@@ -28,10 +29,16 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        appWidgetIds.forEach { id -> cancelTimerCompletion(context, id) }
         preferences.edit().apply {
             appWidgetIds.forEach { id ->
                 remove(styleKey(id))
                 remove(darkKey(id))
+                remove(timerDurationKey(id))
+                remove(timerRemainingKey(id))
+                remove(timerRunningKey(id))
+                remove(timerEndKey(id))
+                remove(timerFinishedKey(id))
             }
         }.apply()
         super.onDeleted(context, appWidgetIds)
@@ -43,13 +50,20 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
         const val STYLE_ANALOG = "analog"
         const val STYLE_ROMAN = "roman"
         const val STYLE_FLIP = "flip"
+        const val STYLE_TIMER = "timer"
         const val STYLE_NEXT_ALARM = "next_alarm"
         const val STYLE_BATTERY = "battery"
         const val STYLE_STEPS = "steps"
         const val EXTRA_REQUESTED_STYLE = "com.avinash.fitclock.extra.REQUESTED_WIDGET_STYLE"
+        const val EXTRA_WIDGET_ID = "com.avinash.fitclock.extra.WIDGET_ID"
+        const val EXTRA_TIMER_END = "com.avinash.fitclock.extra.TIMER_END"
+        const val ACTION_TIMER_TOGGLE = "com.avinash.fitclock.action.TIMER_TOGGLE"
+        const val ACTION_TIMER_RESET = "com.avinash.fitclock.action.TIMER_RESET"
+        const val ACTION_TIMER_FINISHED = "com.avinash.fitclock.action.TIMER_FINISHED"
 
         private const val PREFERENCES = "fitclock_home_widget_preferences"
         private const val DEFAULT_STYLE = STYLE_DIGITAL
+        private const val DEFAULT_TIMER_DURATION_MS = 15 * 60 * 1000L
         private const val ACTION_OPEN_APP = "com.avinash.fitclock.OPEN_FROM_WIDGET"
 
         private val REFRESH_ACTIONS = setOf(
@@ -63,18 +77,36 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
 
         private fun styleKey(id: Int) = "style_$id"
         private fun darkKey(id: Int) = "dark_$id"
+        private fun timerDurationKey(id: Int) = "timer_duration_$id"
+        private fun timerRemainingKey(id: Int) = "timer_remaining_$id"
+        private fun timerRunningKey(id: Int) = "timer_running_$id"
+        private fun timerEndKey(id: Int) = "timer_end_$id"
+        private fun timerFinishedKey(id: Int) = "timer_finished_$id"
 
         fun updateWidget(
             context: Context,
             appWidgetId: Int,
             style: String? = null,
-            darkTheme: Boolean? = null
+            darkTheme: Boolean? = null,
+            timerDurationMillis: Long? = null
         ) {
             if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
             val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+            val previousStyle = preferences.getString(styleKey(appWidgetId), DEFAULT_STYLE)
+            if (style != null && previousStyle == STYLE_TIMER && style != STYLE_TIMER) {
+                resetTimerState(context, appWidgetId, preferences)
+            }
             preferences.edit().apply {
                 if (style != null) putString(styleKey(appWidgetId), style)
                 if (darkTheme != null) putBoolean(darkKey(appWidgetId), darkTheme)
+                if (timerDurationMillis != null) {
+                    val safeDuration = timerDurationMillis.coerceIn(60_000L, 10_800_000L)
+                    putLong(timerDurationKey(appWidgetId), safeDuration)
+                    putLong(timerRemainingKey(appWidgetId), safeDuration)
+                    putBoolean(timerRunningKey(appWidgetId), false)
+                    putBoolean(timerFinishedKey(appWidgetId), false)
+                    remove(timerEndKey(appWidgetId))
+                }
             }.apply()
 
             val selectedStyle = preferences.getString(styleKey(appWidgetId), DEFAULT_STYLE)
@@ -84,6 +116,119 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
                 appWidgetId,
                 buildRemoteViews(context, appWidgetId, selectedStyle, isDark)
             )
+        }
+
+        /** Starts or pauses a widget-local countdown. */
+        fun toggleTimer(context: Context, appWidgetId: Int) {
+            if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+            val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+            val duration = preferences.getLong(timerDurationKey(appWidgetId), DEFAULT_TIMER_DURATION_MS)
+            val running = preferences.getBoolean(timerRunningKey(appWidgetId), false)
+
+            if (running) {
+                val endAt = preferences.getLong(timerEndKey(appWidgetId), 0L)
+                val remaining = (endAt - System.currentTimeMillis()).coerceAtLeast(0L)
+                cancelTimerCompletion(context, appWidgetId)
+                if (remaining == 0L) {
+                    completeTimer(context, appWidgetId, endAt)
+                } else {
+                    preferences.edit()
+                        .putBoolean(timerRunningKey(appWidgetId), false)
+                        .putBoolean(timerFinishedKey(appWidgetId), false)
+                        .putLong(timerRemainingKey(appWidgetId), remaining)
+                        .remove(timerEndKey(appWidgetId))
+                        .apply()
+                }
+            } else {
+                val remaining = preferences.getLong(timerRemainingKey(appWidgetId), duration)
+                    .takeIf { it > 0L } ?: duration
+                val endAt = System.currentTimeMillis() + remaining
+                preferences.edit()
+                    .putBoolean(timerRunningKey(appWidgetId), true)
+                    .putBoolean(timerFinishedKey(appWidgetId), false)
+                    .putLong(timerRemainingKey(appWidgetId), remaining)
+                    .putLong(timerEndKey(appWidgetId), endAt)
+                    .apply()
+                scheduleTimerCompletion(context, appWidgetId, endAt)
+            }
+            updateWidget(context, appWidgetId)
+        }
+
+        /** Resets a widget-local countdown to its configured duration. */
+        fun resetTimer(context: Context, appWidgetId: Int) {
+            if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+            val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+            resetTimerState(context, appWidgetId, preferences)
+            updateWidget(context, appWidgetId)
+        }
+
+        /** Called only by the app's explicit, non-exported timer receiver. */
+        fun onTimerFinished(context: Context, appWidgetId: Int, expectedEnd: Long) {
+            completeTimer(context, appWidgetId, expectedEnd)
+            updateWidget(context, appWidgetId)
+        }
+
+        private fun resetTimerState(
+            context: Context,
+            appWidgetId: Int,
+            preferences: android.content.SharedPreferences
+        ) {
+            cancelTimerCompletion(context, appWidgetId)
+            val duration = preferences.getLong(timerDurationKey(appWidgetId), DEFAULT_TIMER_DURATION_MS)
+            preferences.edit()
+                .putBoolean(timerRunningKey(appWidgetId), false)
+                .putBoolean(timerFinishedKey(appWidgetId), false)
+                .putLong(timerRemainingKey(appWidgetId), duration)
+                .remove(timerEndKey(appWidgetId))
+                .apply()
+        }
+
+        private fun completeTimer(context: Context, appWidgetId: Int, expectedEnd: Long) {
+            val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+            val currentEnd = preferences.getLong(timerEndKey(appWidgetId), 0L)
+            val isRunning = preferences.getBoolean(timerRunningKey(appWidgetId), false)
+            if (!isRunning || currentEnd != expectedEnd || expectedEnd > System.currentTimeMillis()) return
+            preferences.edit()
+                .putBoolean(timerRunningKey(appWidgetId), false)
+                .putBoolean(timerFinishedKey(appWidgetId), true)
+                .putLong(timerRemainingKey(appWidgetId), 0L)
+                .remove(timerEndKey(appWidgetId))
+                .apply()
+            cancelTimerCompletion(context, appWidgetId)
+        }
+
+        private fun timerCompletionPendingIntent(
+            context: Context,
+            appWidgetId: Int,
+            expectedEnd: Long
+        ): PendingIntent {
+            val intent = Intent(context, FitClockTimerActionReceiver::class.java).apply {
+                action = ACTION_TIMER_FINISHED
+                putExtra(EXTRA_WIDGET_ID, appWidgetId)
+                putExtra(EXTRA_TIMER_END, expectedEnd)
+            }
+            return PendingIntent.getBroadcast(
+                context,
+                appWidgetId * 10 + 3,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
+        private fun scheduleTimerCompletion(context: Context, appWidgetId: Int, endAt: Long) {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                endAt,
+                timerCompletionPendingIntent(context, appWidgetId, endAt)
+            )
+        }
+
+        private fun cancelTimerCompletion(context: Context, appWidgetId: Int) {
+            val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            val pendingIntent = timerCompletionPendingIntent(context, appWidgetId, 0L)
+            alarmManager.cancel(pendingIntent)
+            pendingIntent.cancel()
         }
 
         private fun refreshAll(context: Context) {
@@ -111,24 +256,30 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
             listOf(
                 R.id.widget_brand, R.id.widget_time, R.id.widget_flip_time,
                 R.id.widget_value, R.id.widget_subtitle, R.id.widget_detail,
+                R.id.widget_timer_chronometer,
                 R.id.roman_12, R.id.roman_3, R.id.roman_6, R.id.roman_9
             ).forEach { id ->
-                runCatching { views.setTextColor(id, if (id == R.id.widget_subtitle || id == R.id.widget_detail) muted else ink) }
+                views.setTextColor(
+                    id,
+                    if (id == R.id.widget_subtitle || id == R.id.widget_detail) muted else ink
+                )
             }
             views.setViewVisibility(R.id.widget_time, View.GONE)
             views.setViewVisibility(R.id.widget_flip_time, View.GONE)
+            views.setViewVisibility(R.id.widget_value, View.GONE)
+            views.setViewVisibility(R.id.widget_timer_chronometer, View.GONE)
+            views.setViewVisibility(R.id.widget_timer_controls, View.GONE)
+            views.setViewVisibility(R.id.widget_analog_holder, View.GONE)
+            views.setViewVisibility(R.id.widget_roman, View.GONE)
+            views.setViewVisibility(R.id.widget_brand, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_subtitle, View.VISIBLE)
+            views.setViewVisibility(R.id.widget_detail, View.VISIBLE)
             views.setInt(
                 R.id.widget_flip_time,
                 "setBackgroundResource",
                 if (darkTheme) R.drawable.fitclock_widget_flip_panel_dark
                 else R.drawable.fitclock_widget_flip_panel
             )
-            views.setViewVisibility(R.id.widget_value, View.GONE)
-            views.setViewVisibility(R.id.widget_analog_holder, View.GONE)
-            views.setViewVisibility(R.id.widget_roman, View.GONE)
-            views.setViewVisibility(R.id.widget_brand, View.VISIBLE)
-            views.setViewVisibility(R.id.widget_subtitle, View.VISIBLE)
-            views.setViewVisibility(R.id.widget_detail, View.VISIBLE)
 
             when (style) {
                 STYLE_MINIMAL -> {
@@ -163,6 +314,7 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_subtitle, dateLabel())
                     views.setTextViewText(R.id.widget_detail, "LIVE CLOCK DISPLAY")
                 }
+                STYLE_TIMER -> renderTimer(context, views, appWidgetId, muted)
                 STYLE_NEXT_ALARM -> {
                     views.setTextViewText(R.id.widget_brand, "NEXT ALARM")
                     views.setViewVisibility(R.id.widget_value, View.VISIBLE)
@@ -180,7 +332,7 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
                         val date = SimpleDateFormat("EEE, d MMM", Locale.getDefault())
                             .format(Date(nextAlarm.triggerTime))
                         views.setTextViewText(R.id.widget_value, time)
-                        views.setTextViewText(R.id.widget_subtitle, "Next scheduled alarm")
+                        views.setTextViewText(R.id.widget_subtitle, "Next system alarm")
                         views.setTextViewText(R.id.widget_detail, date)
                     }
                 }
@@ -222,6 +374,95 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
             )
             views.setOnClickPendingIntent(R.id.widget_root, clickIntent)
             return views
+        }
+
+        private fun renderTimer(
+            context: Context,
+            views: RemoteViews,
+            appWidgetId: Int,
+            muted: Int
+        ) {
+            val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+            val duration = preferences.getLong(timerDurationKey(appWidgetId), DEFAULT_TIMER_DURATION_MS)
+            var running = preferences.getBoolean(timerRunningKey(appWidgetId), false)
+            var finished = preferences.getBoolean(timerFinishedKey(appWidgetId), false)
+            var remaining = if (running) {
+                val endAt = preferences.getLong(timerEndKey(appWidgetId), 0L)
+                (endAt - System.currentTimeMillis()).coerceAtLeast(0L)
+            } else {
+                preferences.getLong(timerRemainingKey(appWidgetId), duration)
+            }
+
+            if (running && remaining <= 0L) {
+                val endAt = preferences.getLong(timerEndKey(appWidgetId), 0L)
+                completeTimer(context, appWidgetId, endAt)
+                running = false
+                finished = true
+                remaining = 0L
+            }
+
+            views.setTextViewText(R.id.widget_brand, "FITCLOCK TIMER")
+            views.setViewVisibility(R.id.widget_timer_controls, View.VISIBLE)
+            views.setTextViewText(
+                R.id.widget_subtitle,
+                when {
+                    running -> "COUNTING DOWN"
+                    finished -> "COMPLETE"
+                    remaining < duration -> "PAUSED"
+                    else -> "READY"
+                }
+            )
+            views.setTextViewText(R.id.widget_detail, "Completion refresh may be delayed in power saver")
+            views.setTextViewText(R.id.widget_timer_toggle, if (running) "Pause" else if (finished) "Restart" else "Start")
+            views.setTextViewText(R.id.widget_timer_reset, "Reset")
+
+            if (running) {
+                views.setViewVisibility(R.id.widget_timer_chronometer, View.VISIBLE)
+                views.setViewVisibility(R.id.widget_value, View.GONE)
+                val elapsedBase = SystemClock.elapsedRealtime() + remaining
+                views.setChronometer(R.id.widget_timer_chronometer, elapsedBase, "%s", true)
+                views.setChronometerCountDown(R.id.widget_timer_chronometer, true)
+                scheduleTimerCompletion(
+                    context,
+                    appWidgetId,
+                    preferences.getLong(timerEndKey(appWidgetId), System.currentTimeMillis() + remaining)
+                )
+            } else {
+                views.setViewVisibility(R.id.widget_timer_chronometer, View.GONE)
+                views.setViewVisibility(R.id.widget_value, View.VISIBLE)
+                views.setTextViewText(R.id.widget_value, formatDuration(remaining))
+            }
+
+            val toggleIntent = Intent(context, FitClockTimerActionReceiver::class.java).apply {
+                action = ACTION_TIMER_TOGGLE
+                putExtra(EXTRA_WIDGET_ID, appWidgetId)
+            }
+            val resetIntent = Intent(context, FitClockTimerActionReceiver::class.java).apply {
+                action = ACTION_TIMER_RESET
+                putExtra(EXTRA_WIDGET_ID, appWidgetId)
+            }
+            val togglePendingIntent = PendingIntent.getBroadcast(
+                context, appWidgetId * 10 + 1, toggleIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val resetPendingIntent = PendingIntent.getBroadcast(
+                context, appWidgetId * 10 + 2, resetIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            views.setOnClickPendingIntent(R.id.widget_timer_toggle, togglePendingIntent)
+            views.setOnClickPendingIntent(R.id.widget_timer_reset, resetPendingIntent)
+        }
+
+        private fun formatDuration(milliseconds: Long): String {
+            val totalSeconds = ((milliseconds + 999L) / 1000L).coerceAtLeast(0L)
+            val hours = totalSeconds / 3600L
+            val minutes = (totalSeconds % 3600L) / 60L
+            val seconds = totalSeconds % 60L
+            return if (hours > 0L) {
+                String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
+            } else {
+                String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
+            }
         }
 
         private fun dateLabel(): String =
