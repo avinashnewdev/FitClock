@@ -117,8 +117,14 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
             }
             views.setViewVisibility(R.id.widget_time, View.GONE)
             views.setViewVisibility(R.id.widget_flip_time, View.GONE)
+            views.setInt(
+                R.id.widget_flip_time,
+                "setBackgroundResource",
+                if (darkTheme) R.drawable.fitclock_widget_flip_panel_dark
+                else R.drawable.fitclock_widget_flip_panel
+            )
             views.setViewVisibility(R.id.widget_value, View.GONE)
-            views.setViewVisibility(R.id.widget_analog, View.GONE)
+            views.setViewVisibility(R.id.widget_analog_holder, View.GONE)
             views.setViewVisibility(R.id.widget_roman, View.GONE)
             views.setViewVisibility(R.id.widget_brand, View.VISIBLE)
             views.setViewVisibility(R.id.widget_subtitle, View.VISIBLE)
@@ -133,13 +139,17 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
                 }
                 STYLE_ANALOG -> {
                     views.setViewVisibility(R.id.widget_brand, View.GONE)
-                    views.setViewVisibility(R.id.widget_analog, View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_analog_holder, View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_analog_light, if (darkTheme) View.GONE else View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_analog_dark, if (darkTheme) View.VISIBLE else View.GONE)
                     views.setTextViewText(R.id.widget_subtitle, dateLabel())
                     views.setTextViewText(R.id.widget_detail, "FITCLOCK")
                 }
                 STYLE_ROMAN -> {
                     views.setViewVisibility(R.id.widget_brand, View.GONE)
                     views.setViewVisibility(R.id.widget_roman, View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_roman_analog_light, if (darkTheme) View.GONE else View.VISIBLE)
+                    views.setViewVisibility(R.id.widget_roman_analog_dark, if (darkTheme) View.VISIBLE else View.GONE)
                     views.setTextColor(R.id.roman_12, ink)
                     views.setTextColor(R.id.roman_3, ink)
                     views.setTextColor(R.id.roman_6, ink)
