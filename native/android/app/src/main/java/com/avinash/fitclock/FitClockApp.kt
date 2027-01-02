@@ -904,12 +904,12 @@ private fun WidgetsScreen(onEdit: () -> Unit, onPinWidget: (String) -> Unit) {
             WidgetPreview("Digital", selected == "Digital", "09:41", "FRI · 01 JAN") { selected = "Digital" }
             WidgetPreview("Analog", selected == "Analog", "09:41", "FRIDAY") { selected = "Analog" }
             WidgetPreview("Minimal", selected == "Minimal", "09:41", "ANALOG + TIME") { selected = "Minimal" }
-            WidgetPreview("Steps", selected == "Steps", "6,842", "OF 10,000") { selected = "Steps" }
+            WidgetPreview("Steps", selected == "Steps", "—", "SETUP REQUIRED") { selected = "Steps" }
         }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            WidgetPreview("Flip", selected == "Flip", "09 41", "FRI · 01 JAN") { selected = "Flip" }
-            WidgetPreview("Roman", selected == "Roman", "IX: XLI", "CLASSIC FACE") { selected = "Roman" }
+            WidgetPreview("Flip", selected == "Flip", "09:41", "FLIP-STYLE PANEL") { selected = "Flip" }
+            WidgetPreview("Roman", selected == "Roman", "XII", "ROMAN ANALOG DIAL") { selected = "Roman" }
             WidgetPreview("Next alarm", selected == "Next alarm", "06:30", "MORNING ROUTINE") { selected = "Next alarm" }
             WidgetPreview("Timer", selected == "Timer", "00:15", "PREVIEW ONLY") { selected = "Timer" }
             WidgetPreview("Battery", selected == "Battery", "84%", "DEVICE POWER") { selected = "Battery" }
