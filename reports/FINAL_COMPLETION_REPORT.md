@@ -96,3 +96,17 @@ Countdown arithmetic was extracted into `FitClockTimerMath` and unit tests now c
 - Both minute-second and hour-minute-second formats.
 
 These tests are part of the current source update and await the latest CI result. They do not replace Android launcher/device acceptance.
+
+
+## Per-widget appearance designer — 2 January 2027
+
+The Android widget configuration activity now saves per-widget appearance choices:
+- Accent palette: FitClock Orange, Ocean Blue, Forest Green and Violet.
+- Corner radius: Soft 14 dp, Classic 22 dp and Round 30 dp.
+- Clock text: Small 30 sp, Medium 34 sp and Large 42 sp.
+- Date visibility for clock-family widgets.
+- Warm Light / Graphite theme and selected widget style are restored when reopening configuration.
+
+The provider applies the selected radius through light/dark drawable variants and changes text/button accents. On Android API 31+, RemoteViews applies the selected accent to the native AnalogClock dial tint; older supported versions retain the orange dial fallback while text and timer controls still update. Appearance options are stored independently for each appWidgetId.
+
+Added pure Kotlin validation helpers and unit tests for supported accents, radius and typography values. This designer update is newer than CI run #35; a new CI pass and launcher/device screenshots are still pending.
