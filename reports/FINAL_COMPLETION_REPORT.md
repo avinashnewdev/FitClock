@@ -72,3 +72,16 @@ Added launcher rendering for:
 - Flip-style digital: live `TextClock` in a dark, flip-inspired panel (not a mechanical flip animation).
 
 The gallery-to-launcher style mapping is covered by JVM unit tests. The Timer gallery card is labelled preview-only and is explicitly rejected by the launcher pin action until a true background countdown exists. Step data remains a clearly labelled not-connected state.
+
+
+## Timer launcher widget — 2 January 2027
+
+Added a configurable Home Screen countdown widget:
+- Choose a duration from 1 to 180 minutes in the widget configuration activity.
+- Each widget instance stores its own duration, remaining time, running/paused state and end time.
+- Android `Chronometer` renders the live countdown in the launcher.
+- Start/Pause/Resume and Reset actions are sent to a private, non-exported receiver.
+- An inexact `AlarmManager.setAndAllowWhileIdle()` refresh marks the widget complete; the system may delay this refresh during power saving.
+- No completion sound, vibration or notification is implemented. This widget does not request exact-alarm special access.
+
+Nine gallery styles now map to nine launcher styles. JVM tests cover each mapping and reject unknown names. CI and emulator/physical launcher acceptance for this timer expansion remain pending.
