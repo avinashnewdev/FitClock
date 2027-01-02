@@ -99,7 +99,7 @@
                 android:id="@+id/widget_timer_toggle"
                 android:layout_width="wrap_content"
                 android:layout_height="36dp"
-                android:backgroundTint="#F2601F"
+                android:background="@drawable/fitclock_timer_button_orange"
                 android:minWidth="72dp"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
