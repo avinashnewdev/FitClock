@@ -32,15 +32,15 @@
 <details open>
 <summary><strong>Build status and debug APK</strong></summary>
 
-The latest recorded GitHub Actions run completed successfully for the native Android source commit:
+The latest GitHub Actions run for the launcher-widget implementation completed successfully:
 
-- [Android CI run #53168263781 — successful](https://github.com/avinashnewdev/FitClock/actions/runs/53168263781)
-- [Download the `fitclock-debug-apk` artifact](https://github.com/avinashnewdev/FitClock/actions/runs/53168263781) — open the run and download the artifact from its **Artifacts** section.
-- Artifact size: approximately 18.3 MB (18,254,165 bytes).
-- Artifact SHA-256: `a652224f8c4b95c3db239cbe25598544f2b48b585907747bbd26d7260b2981fe`.
-- The recorded artifact expires on **15 January 2027**.
+- [Android CI run #19 — successful](https://github.com/avinashnewdev/FitClock/actions/runs/53256327401)
+- [Download the `fitclock-debug-apk` artifact](https://github.com/avinashnewdev/FitClock/actions/runs/53256327401) — open the run and download the artifact from its **Artifacts** section.
+- Artifact size: 18,270,043 bytes (approximately 18.27 MB).
+- Artifact SHA-256: `b36c3050ffeef65835a18b6164741e533cf6ebf8f1163043761f203c0430258f`.
+- The artifact expires on **16 January 2027** (05:52 UTC).
 
-The earlier baseline workflow completed Android resource processing, Kotlin compilation, debug APK assembly, lint and Android instrumentation-test APK compilation. The new launcher-widget implementation has its own CI run pending. The current JVM unit-test task reports `NO-SOURCE`; the instrumentation tests were compiled but have **not** yet been run on an emulator or physical device. This is a debug build, not a signed production release.
+The workflow completed Android resource processing, Kotlin compilation, debug APK assembly, lint and Android instrumentation-test APK compilation. The JVM unit-test task reports `NO-SOURCE`; the instrumentation tests were compiled but have **not** been executed on an emulator or physical device. This is a debug build, not a signed production release.
 
 </details>
 
