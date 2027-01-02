@@ -1,6 +1,6 @@
 # FitClock Android — Milestone Report
 
-**Status: NATIVE VISUAL PROTOTYPE BUILD VERIFIED — PRODUCT RELEASE NOT COMPLETE**
+**Status: NATIVE VISUAL PROTOTYPE + HOME-SCREEN WIDGET SOURCE — CURRENT EXPANSION AWAITS CI; PRODUCT RELEASE NOT COMPLETE**
 
 ## Completed in source
 - Created isolated branch `native-android/fitclock-v1`.
@@ -13,8 +13,8 @@
 - Added a branded root README that displays the original FitClock SVG icon and theme-aware light/dark wordmarks.
 - Added design-system documentation, tokens JSON, icon/logo/favicon SVG sheets, migration/traceability/limitations docs and a GitHub Actions Android workflow.
 
-## Build verification — passed
-- Successful GitHub Actions run: [#53168263781](https://github.com/avinashnewdev/FitClock/actions/runs/53168263781).
+## Initial native build verification — passed
+- Successful baseline GitHub Actions run: [#53168263781](https://github.com/avinashnewdev/FitClock/actions/runs/53168263781).
 - JDK 17 setup: PASS.
 - Android SDK API 37.0 and Build Tools 36.0.0 setup: PASS.
 - Gradle task group: PASS.
@@ -23,7 +23,7 @@
 - `lintDebug`: PASS.
 - `assembleDebug`: PASS; debug APK artifact uploaded.
 - `assembleDebugAndroidTest`: PASS; instrumentation test APK compiled.
-- `testDebugUnitTest`: task PASS, but Gradle reported `NO-SOURCE`; no JVM unit test methods currently exist.
+- `testDebugUnitTest`: this initial baseline task reported `NO-SOURCE`; JVM tests were added in later widget milestones.
 - Debug artifact: `fitclock-debug-apk`, 18,254,165 bytes.
 - SHA-256: `a652224f8c4b95c3db239cbe25598544f2b48b585907747bbd26d7260b2981fe`.
 - The artifact from this run expires on 15 January 2027.
@@ -32,7 +32,7 @@
 - The instrumentation smoke tests have compiled but have not been executed on an emulator or physical device.
 - Emulator launch, real navigation, screen screenshots and 390 × 844 dp visual-parity acceptance.
 - Tablet behavior, TalkBack and physical-device acceptance.
-- Real alarms, timers, sensor/Health Connect, notifications, persistent data, launcher widgets and service integrations (excluded from visual-only scope).
+- Real in-app alarm scheduling, in-app Timer screen execution, stopwatch timekeeping, sensor/Health Connect, completion notifications, persistent data and other app services.
 - Web desktop/tablet application.
 - Release signing and distribution.
 
@@ -45,11 +45,11 @@ All original root-level HTML and SVG files remain unchanged. Native changes and 
 
 ## Home-screen widget implementation update — 2 January 2027
 
-The native branch now includes an Android `AppWidgetProvider`, `RemoteViews` widget layout, App Widget metadata, a per-widget configuration activity and an in-app launcher pin request. Implemented launcher styles are Digital, Minimal, Analog, Next Alarm, Battery and a Steps setup-state tile. Style/theme selections are saved per widget ID; click-through opens FitClock.
+The native branch now includes an Android `AppWidgetProvider`, `RemoteViews` widget layout, App Widget metadata, a per-widget configuration activity and an in-app launcher pin request. Implemented launcher styles in the initial native provider were Digital, Minimal, Analog, Next Alarm, Battery and a Steps setup-state tile; later updates added Roman, Flip and Timer. Style/theme selections are saved per widget ID; click-through opens FitClock.
 
 The provider refreshes for time/date/time-zone and next-alarm changes, after reboot/app replacement, and via Android's 30-minute periodic widget update. The Steps tile explicitly says tracking is not connected; it does not invent step counts.
 
-**Not yet verified:** this is a source-level implementation until the new CI run completes and the widget is placed, resized and exercised in an emulator/physical launcher. Background timer widget, real step sensors/Health Connect, flip/Roman launcher styles, and full designer controls remain outstanding. See [HOME_SCREEN_WIDGETS.md](../docs/HOME_SCREEN_WIDGETS.md).
+**Not yet verified:** this source-level implementation required CI and launcher/device acceptance. Later updates have added flip/Roman styles and a configurable Timer countdown; real step sensors/Health Connect, sound/notification on Timer completion, and full designer controls remain outstanding. See [HOME_SCREEN_WIDGETS.md](../docs/HOME_SCREEN_WIDGETS.md).
 
 
 ### Widget CI verification — 2 January 2027
@@ -71,7 +71,7 @@ Added launcher rendering for:
 - Roman analog: Android analog hands with a Roman numeral overlay.
 - Flip-style digital: live `TextClock` in a dark, flip-inspired panel (not a mechanical flip animation).
 
-The gallery-to-launcher style mapping is covered by JVM unit tests. The Timer gallery card is labelled preview-only and is explicitly rejected by the launcher pin action until a true background countdown exists. Step data remains a clearly labelled not-connected state.
+The gallery-to-launcher style mapping is covered by JVM unit tests. At this milestone, the Timer gallery card was still preview-only; a later update adds a separate real launcher countdown widget. Step data remains a clearly labelled not-connected state.
 
 
 ## Timer launcher widget — 2 January 2027
@@ -85,3 +85,14 @@ Added a configurable Home Screen countdown widget:
 - No completion sound, vibration or notification is implemented. This widget does not request exact-alarm special access.
 
 Nine gallery styles now map to nine launcher styles. JVM tests cover each mapping and reject unknown names. CI and emulator/physical launcher acceptance for this timer expansion remain pending.
+
+
+### Timer math unit tests — 2 January 2027
+
+Countdown arithmetic was extracted into `FitClockTimerMath` and unit tests now cover:
+- Duration clamping to 1 minute through 3 hours.
+- Remaining time never becoming negative after expiry.
+- Display rounding partial seconds up so zero is not shown early.
+- Both minute-second and hour-minute-second formats.
+
+These tests are part of the current source update and await the latest CI result. They do not replace Android launcher/device acceptance.
