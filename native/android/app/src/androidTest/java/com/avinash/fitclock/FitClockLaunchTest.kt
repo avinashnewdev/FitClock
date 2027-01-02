@@ -7,7 +7,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import android.content.ComponentName
 import android.content.pm.PackageManager
-import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -46,7 +46,14 @@ class FitClockLaunchTest {
         )
         assertTrue(receiver.enabled)
         assertTrue(receiver.exported)
-        assertNotNull(receiver.metaData?.getInt("android.appwidget.provider"))
+        assertTrue(receiver.metaData?.containsKey("android.appwidget.provider") == true)
+
+        val timerReceiver = context.packageManager.getReceiverInfo(
+            ComponentName(context, FitClockTimerActionReceiver::class.java),
+            0
+        )
+        assertTrue(timerReceiver.enabled)
+        assertFalse(timerReceiver.exported)
 
         val configActivity = context.packageManager.getActivityInfo(
             ComponentName(context, FitClockWidgetConfigActivity::class.java),
