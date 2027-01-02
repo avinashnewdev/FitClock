@@ -12,14 +12,10 @@ class FitClockWidgetStylesTest {
         assertEquals(FitClockHomeWidgetProvider.STYLE_ANALOG, FitClockWidgetStyles.fromPreviewLabel("Analog"))
         assertEquals(FitClockHomeWidgetProvider.STYLE_FLIP, FitClockWidgetStyles.fromPreviewLabel("Flip"))
         assertEquals(FitClockHomeWidgetProvider.STYLE_ROMAN, FitClockWidgetStyles.fromPreviewLabel("Roman"))
+        assertEquals(FitClockHomeWidgetProvider.STYLE_TIMER, FitClockWidgetStyles.fromPreviewLabel("Timer"))
         assertEquals(FitClockHomeWidgetProvider.STYLE_STEPS, FitClockWidgetStyles.fromPreviewLabel("Steps"))
         assertEquals(FitClockHomeWidgetProvider.STYLE_NEXT_ALARM, FitClockWidgetStyles.fromPreviewLabel("Next alarm"))
         assertEquals(FitClockHomeWidgetProvider.STYLE_BATTERY, FitClockWidgetStyles.fromPreviewLabel("Battery"))
-    }
-
-    @Test
-    fun doesNotOfferPreviewOnlyTimerAsLauncherWidget() {
-        assertNull(FitClockWidgetStyles.fromPreviewLabel("Timer"))
     }
 
     @Test
