@@ -314,7 +314,7 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_subtitle, dateLabel())
                     views.setTextViewText(R.id.widget_detail, "LIVE CLOCK DISPLAY")
                 }
-                STYLE_TIMER -> renderTimer(context, views, appWidgetId, muted)
+                STYLE_TIMER -> renderTimer(context, views, appWidgetId)
                 STYLE_NEXT_ALARM -> {
                     views.setTextViewText(R.id.widget_brand, "NEXT ALARM")
                     views.setViewVisibility(R.id.widget_value, View.VISIBLE)
@@ -379,8 +379,7 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
         private fun renderTimer(
             context: Context,
             views: RemoteViews,
-            appWidgetId: Int,
-            muted: Int
+            appWidgetId: Int
         ) {
             val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
             val duration = preferences.getLong(timerDurationKey(appWidgetId), DEFAULT_TIMER_DURATION_MS)
@@ -420,8 +419,8 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.widget_timer_chronometer, View.VISIBLE)
                 views.setViewVisibility(R.id.widget_value, View.GONE)
                 val elapsedBase = SystemClock.elapsedRealtime() + remaining
-                views.setChronometer(R.id.widget_timer_chronometer, elapsedBase, "%s", true)
                 views.setChronometerCountDown(R.id.widget_timer_chronometer, true)
+                views.setChronometer(R.id.widget_timer_chronometer, elapsedBase, "%s", true)
                 scheduleTimerCompletion(
                     context,
                     appWidgetId,
