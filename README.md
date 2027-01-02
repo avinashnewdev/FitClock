@@ -32,15 +32,15 @@
 <details open>
 <summary><strong>Build status and debug APK</strong></summary>
 
-The last verified launcher-widget build milestone completed successfully (the current timer-widget expansion is awaiting its own CI result):
+The latest verified timer-widget build milestone completed successfully (the current per-widget appearance designer expansion is awaiting its own CI result):
 
-- [Android CI run #19 — successful](https://github.com/avinashnewdev/FitClock/actions/runs/53256327401)
-- [Download the `fitclock-debug-apk` artifact](https://github.com/avinashnewdev/FitClock/actions/runs/53256327401) — open the run and download the artifact from its **Artifacts** section.
-- Artifact size: 18,270,043 bytes (approximately 18.27 MB).
-- Artifact SHA-256: `b36c3050ffeef65835a18b6164741e533cf6ebf8f1163043761f203c0430258f`.
+- [Android CI run #35 — successful](https://github.com/avinashnewdev/FitClock/actions/runs/53259370926)
+- [Download the `fitclock-debug-apk` artifact](https://github.com/avinashnewdev/FitClock/actions/runs/53259370926) — open the run and download the artifact from its **Artifacts** section.
+- Artifact size: 18,279,125 bytes (approximately 18.28 MB).
+- Artifact SHA-256: `a1f253db5e90aae0086f95f3cda9c5f7495485c2e84aa649375dadf8db483f24`.
 - The artifact expires on **16 January 2027** (05:52 UTC).
 
-The last verified widget milestone passed resource processing, Kotlin compilation, lint, debug APK assembly and instrumentation-test APK compilation. The current update adds a configurable countdown widget, timer math tests, nine-style mapping tests and manifest instrumentation checks; its CI verification is pending. Instrumentation tests have **not** been executed on an emulator or physical device. This is a debug build, not a signed production release.
+Run #35 passed resource processing, Kotlin compilation, the JVM unit-test task, lint, debug APK assembly and Android test APK compilation. The current per-widget designer update adds accent, corner radius, clock typography and date-visibility controls and is awaiting CI. Instrumentation tests have **not** been executed on an emulator or physical device. This is a debug build, not a signed production release.
 
 </details>
 
@@ -63,7 +63,7 @@ The last verified widget milestone passed resource processing, Kotlin compilatio
 | Settings | Light/dark appearance, accent, tools, preferences and data actions |
 | Shared UI | Cards, chips, segmented controls, switches, sliders, steppers, dropdown, toast and modal/bottom-sheet previews |
 
-The six main mobile navigation areas are Clock, Calendar, Fitness, Habits, Widgets and Settings. Alarm, Timer and Stopwatch are opened from Clock; Steps is opened from Fitness. On the Widgets screen, **Add to home screen** asks a supported Android launcher to pin a widget; the selected gallery style is passed into the success callback and preselected in the widget configuration screen. The user can change style and warm-light/graphite appearance before saving. The next-alarm tile reads Android’s system next-alarm setting. The Timer widget has a per-widget 1–180 minute duration plus Start/Pause/Resume/Reset controls. Its completion refresh is inexact and may be delayed by power saving; it has no completion sound, vibration or notification yet. Timer duration clamp, remaining-time math and display formatting have JVM unit tests. The step widget deliberately says tracking is not connected rather than showing a fake step count.
+The six main mobile navigation areas are Clock, Calendar, Fitness, Habits, Widgets and Settings. Alarm, Timer and Stopwatch are opened from Clock; Steps is opened from Fitness. On the Widgets screen, **Add to home screen** asks a supported Android launcher to pin a widget; the selected gallery style is passed into the success callback and preselected in the widget configuration screen. Each widget can save its own Warm Light/Graphite theme, Orange/Blue/Green/Violet accent, Soft/Classic/Round corner radius, Small/Medium/Large clock text and date visibility. The next-alarm tile reads Android’s system next-alarm setting. The Timer widget has a per-widget 1–180 minute duration plus Start/Pause/Resume/Reset controls. Its completion refresh is inexact and may be delayed by power saving; it has no completion sound, vibration or notification yet. Timer duration clamp, remaining-time math and display formatting have JVM unit tests. The step widget deliberately says tracking is not connected rather than showing a fake step count.
 
 ### Design and brand files
 
@@ -157,7 +157,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ## Android home-screen widgets
 
-The app registers an Android `AppWidgetProvider` and uses a mutable success callback to open its configuration activity after the launcher accepts a pin request. The selected preview style is preselected in the configuration activity. The widget uses platform `RemoteViews`: `TextClock` updates digital and flip-style displays, `AnalogClock` supplies analog hands, a Roman-numeral overlay creates the classic dial, `Chronometer` renders the Timer countdown, Android `AlarmManager` supplies the next scheduled alarm and an inexact Timer completion refresh, and `BatteryManager` supplies the battery percentage. Each placed widget has its own style and light/dark preference. Timer completion does not yet ring or post a notification. The widget refreshes on time/date/time-zone and next-alarm changes, after reboot/app replacement, and through the platform 30-minute periodic update. Tap a widget to open FitClock. The step style is a setup-state placeholder until real sensor/Health Connect step data is implemented.
+The app registers an Android `AppWidgetProvider` and uses a mutable success callback to open its configuration activity after the launcher accepts a pin request. The selected preview style is preselected in the configuration activity. The widget uses platform `RemoteViews`: `TextClock` updates digital and flip-style displays, `AnalogClock` supplies analog hands, a Roman-numeral overlay creates the classic dial, `Chronometer` renders the Timer countdown, Android `AlarmManager` supplies the next scheduled alarm and an inexact Timer completion refresh, and `BatteryManager` supplies the battery percentage. Each placed widget has its own style, light/dark preference, accent colour, corner radius, clock text size and date visibility. Timer completion does not yet ring or post a notification. The widget refreshes on time/date/time-zone and next-alarm changes, after reboot/app replacement, and through the platform 30-minute periodic update. Tap a widget to open FitClock. The step style is a setup-state placeholder until real sensor/Health Connect step data is implemented.
 
 See [home-screen widget implementation notes](./docs/HOME_SCREEN_WIDGETS.md).
 
@@ -190,6 +190,7 @@ This milestone is a **visual prototype**, not a claim that every feature in the 
 | Notification delivery and persistent app data | Not implemented in this visual milestone |
 | Android launcher widget framework, pin/configuration flow and nine style renderers | Implemented in source; launcher/device acceptance pending |
 | Home-screen timer countdown with per-widget duration and controls | Implemented in source; Doze, reset and completion behavior need device acceptance |
+| Per-widget accent, radius, font size, date visibility and theme controls | Implemented in configuration source; launcher/device appearance verification pending |
 | Live step sensor/Health Connect data inside the step widget | Not implemented; widget shows setup-needed state |
 | Exact timer completion sound/notification and production in-app alarm/timer services | Not implemented in this visual milestone |
 | Widget preview-to-config style mapping JVM tests and private timer receiver registration test | Added; latest CI pending |
