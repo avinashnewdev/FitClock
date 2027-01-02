@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.NumberPicker
 import android.widget.RadioButton
@@ -16,8 +17,10 @@ import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 
-/** Per-widget style, duration and light/dark configuration screen. */
+/** Per-widget style, timer, typography, accent and card-surface configuration. */
 class FitClockWidgetConfigActivity : Activity() {
+    private data class AccentOption(val label: String, val color: Int)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -35,6 +38,13 @@ class FitClockWidgetConfigActivity : Activity() {
         val requestedStyle = intent.getStringExtra(
             FitClockHomeWidgetProvider.EXTRA_REQUESTED_STYLE
         ) ?: FitClockHomeWidgetProvider.STYLE_DIGITAL
+        val preferences = getSharedPreferences("fitclock_home_widget_preferences", MODE_PRIVATE)
+        val savedDuration = (preferences.getLong("timer_duration_$appWidgetId", 900_000L) / 60_000L)
+            .toInt().coerceIn(1, 180)
+        val savedAccent = preferences.getInt("accent_$appWidgetId", FitClockHomeWidgetProvider.DEFAULT_ACCENT)
+        val savedRadius = preferences.getInt("radius_$appWidgetId", FitClockHomeWidgetProvider.DEFAULT_RADIUS_DP)
+        val savedFontSize = preferences.getInt("font_size_$appWidgetId", FitClockHomeWidgetProvider.DEFAULT_FONT_SIZE_SP)
+        val savedShowDate = preferences.getBoolean("show_date_$appWidgetId", true)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -49,7 +59,7 @@ class FitClockWidgetConfigActivity : Activity() {
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         }, matchWidthWrap())
         root.addView(TextView(this).apply {
-            text = "Choose a home-screen style and appearance."
+            text = "Configure the appearance of this home-screen widget."
             textSize = 14f
             setTextColor(Color.rgb(110, 108, 101))
             setPadding(0, dp(6), 0, dp(16))
@@ -86,34 +96,80 @@ class FitClockWidgetConfigActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             visibility = if (requestedStyle == FitClockHomeWidgetProvider.STYLE_TIMER) View.VISIBLE else View.GONE
         }
-        durationPanel.addView(TextView(this).apply {
-            text = "COUNTDOWN LENGTH · MINUTES"
-            textSize = 10f
-            letterSpacing = 0.12f
-            setTextColor(Color.rgb(125, 122, 113))
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
-            setPadding(0, dp(14), 0, dp(4))
-        }, matchWidthWrap())
+        addSectionTitle(durationPanel, "COUNTDOWN LENGTH · MINUTES")
         val durationPicker = NumberPicker(this).apply {
             minValue = 1
             maxValue = 180
-            value = 15
+            value = savedDuration
             wrapSelectorWheel = false
             contentDescription = "Countdown duration in minutes"
         }
         durationPanel.addView(durationPicker, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            dp(116)
+            LinearLayout.LayoutParams.WRAP_CONTENT, dp(116)
         ))
         root.addView(durationPanel, matchWidthWrap())
         styleGroup.setOnCheckedChangeListener { group, checkedId ->
             val selected = group.findViewById<RadioButton>(checkedId)?.tag as? String
-            durationPanel.visibility = if (selected == FitClockHomeWidgetProvider.STYLE_TIMER) {
-                View.VISIBLE
-            } else {
-                View.GONE
-            }
+            durationPanel.visibility = if (selected == FitClockHomeWidgetProvider.STYLE_TIMER) View.VISIBLE else View.GONE
         }
+
+        addSectionTitle(root, "ACCENT COLOUR")
+        val accentOptions = listOf(
+            AccentOption("FitClock Orange", Color.rgb(242, 96, 31)),
+            AccentOption("Ocean Blue", Color.rgb(61, 115, 205)),
+            AccentOption("Forest Green", Color.rgb(34, 139, 104)),
+            AccentOption("Violet", Color.rgb(132, 88, 184))
+        )
+        val accentGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
+        accentOptions.forEach { option ->
+            accentGroup.addView(RadioButton(this).apply {
+                id = option.color
+                text = option.label
+                textSize = 14f
+                setTextColor(Color.rgb(30, 30, 30))
+                buttonTintList = ColorStateList.valueOf(option.color)
+                isChecked = option.color == savedAccent
+            })
+        }
+        root.addView(accentGroup, matchWidthWrap())
+
+        addSectionTitle(root, "CARD CORNER RADIUS")
+        val radiusGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
+        listOf(14 to "Soft", 22 to "Classic", 30 to "Round").forEach { (radius, label) ->
+            radiusGroup.addView(RadioButton(this).apply {
+                id = radius
+                text = label
+                textSize = 13f
+                setTextColor(Color.rgb(30, 30, 30))
+                buttonTintList = ColorStateList.valueOf(Color.rgb(242, 96, 31))
+                isChecked = radius == savedRadius
+            })
+        }
+        root.addView(radiusGroup, matchWidthWrap())
+
+        addSectionTitle(root, "CLOCK TYPE SIZE")
+        val fontGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
+        listOf(30 to "Small", 34 to "Medium", 42 to "Large").forEach { (size, label) ->
+            fontGroup.addView(RadioButton(this).apply {
+                id = size
+                text = label
+                textSize = 13f
+                setTextColor(Color.rgb(30, 30, 30))
+                buttonTintList = ColorStateList.valueOf(Color.rgb(242, 96, 31))
+                isChecked = size == savedFontSize
+            })
+        }
+        root.addView(fontGroup, matchWidthWrap())
+
+        val showDate = CheckBox(this).apply {
+            text = "Show date on clock widgets"
+            textSize = 14f
+            setTextColor(Color.rgb(30, 30, 30))
+            buttonTintList = ColorStateList.valueOf(Color.rgb(242, 96, 31))
+            isChecked = savedShowDate
+            setPadding(0, dp(12), 0, dp(4))
+        }
+        root.addView(showDate, matchWidthWrap())
 
         addSectionTitle(root, "WIDGET APPEARANCE")
         val themeGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
@@ -125,7 +181,7 @@ class FitClockWidgetConfigActivity : Activity() {
             textSize = 14f
             setTextColor(Color.rgb(30, 30, 30))
             buttonTintList = ColorStateList.valueOf(Color.rgb(242, 96, 31))
-            isChecked = true
+            isChecked = false
         })
         themeGroup.addView(RadioButton(this).apply {
             id = darkId
@@ -133,6 +189,7 @@ class FitClockWidgetConfigActivity : Activity() {
             textSize = 14f
             setTextColor(Color.rgb(30, 30, 30))
             buttonTintList = ColorStateList.valueOf(Color.rgb(242, 96, 31))
+            isChecked = true
         })
         root.addView(themeGroup, matchWidthWrap())
 
@@ -145,6 +202,10 @@ class FitClockWidgetConfigActivity : Activity() {
             setOnClickListener {
                 val selected = styleGroup.findViewById<RadioButton>(styleGroup.checkedRadioButtonId)
                     ?.tag as? String ?: requestedStyle
+                val accent = accentOptions.firstOrNull { it.color == accentGroup.checkedRadioButtonId }
+                    ?.color ?: FitClockHomeWidgetProvider.DEFAULT_ACCENT
+                val radius = radiusGroup.checkedRadioButtonId.takeIf { it in setOf(14, 22, 30) } ?: 22
+                val fontSize = fontGroup.checkedRadioButtonId.takeIf { it in setOf(30, 34, 42) } ?: 34
                 FitClockHomeWidgetProvider.updateWidget(
                     context = this@FitClockWidgetConfigActivity,
                     appWidgetId = appWidgetId,
@@ -152,9 +213,11 @@ class FitClockWidgetConfigActivity : Activity() {
                     darkTheme = themeGroup.checkedRadioButtonId == darkId,
                     timerDurationMillis = if (selected == FitClockHomeWidgetProvider.STYLE_TIMER) {
                         durationPicker.value * 60_000L
-                    } else {
-                        null
-                    }
+                    } else null,
+                    accentColor = accent,
+                    cornerRadiusDp = radius,
+                    fontSizeSp = fontSize,
+                    showDate = showDate.isChecked
                 )
                 setResult(
                     RESULT_OK,
@@ -164,11 +227,10 @@ class FitClockWidgetConfigActivity : Activity() {
             }
         }, matchWidthWrap().apply { topMargin = dp(22) })
 
-        val scrollView = ScrollView(this).apply {
+        setContentView(ScrollView(this).apply {
             isFillViewport = true
             addView(root)
-        }
-        setContentView(scrollView)
+        })
     }
 
     private fun addSectionTitle(parent: LinearLayout, title: String) {
