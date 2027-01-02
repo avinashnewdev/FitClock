@@ -87,14 +87,29 @@
             android:textSize="9sp" />
     </LinearLayout>
 
-    <AnalogClock
-        android:id="@+id/widget_analog"
+    <FrameLayout
+        android:id="@+id/widget_analog_holder"
         android:layout_width="92dp"
         android:layout_height="92dp"
-        android:dialTint="#F2601F"
-        android:hand_hourTint="#151515"
-        android:hand_minuteTint="#151515"
-        android:visibility="gone" />
+        android:visibility="gone">
+
+        <AnalogClock
+            android:id="@+id/widget_analog_light"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:dialTint="#F2601F"
+            android:hand_hourTint="#151515"
+            android:hand_minuteTint="#151515" />
+
+        <AnalogClock
+            android:id="@+id/widget_analog_dark"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:dialTint="#F2601F"
+            android:hand_hourTint="#F3F2EE"
+            android:hand_minuteTint="#F3F2EE"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <FrameLayout
         android:id="@+id/widget_roman"
@@ -103,12 +118,21 @@
         android:visibility="gone">
 
         <AnalogClock
-            android:id="@+id/widget_roman_analog"
+            android:id="@+id/widget_roman_analog_light"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:dialTint="#F2601F"
             android:hand_hourTint="#151515"
             android:hand_minuteTint="#151515" />
+
+        <AnalogClock
+            android:id="@+id/widget_roman_analog_dark"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:dialTint="#F2601F"
+            android:hand_hourTint="#F3F2EE"
+            android:hand_minuteTint="#F3F2EE"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/roman_12"
