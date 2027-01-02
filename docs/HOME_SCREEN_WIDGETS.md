@@ -21,7 +21,7 @@ The Widgets screen contains an **Add to home screen** action. On launchers that 
 | Battery | Displays battery percentage when the platform reports it | Android `BatteryManager` |
 | Steps setup | Explains that step tracking is not connected and opens FitClock when tapped | No fabricated step data |
 
-Each installed widget keeps its own style and Warm Light / Graphite appearance preference. Tapping a widget opens FitClock.
+Each installed widget keeps its own style, Warm Light / Graphite theme, Orange/Blue/Green/Violet accent, Soft/Classic/Round corner radius, Small/Medium/Large clock text and date visibility. These options are saved per widget ID. Tapping a widget opens FitClock.
 
 ## Refresh behavior
 
@@ -35,7 +35,7 @@ Each installed widget keeps its own style and Warm Light / Graphite appearance p
 
 - Live step counting and Health Connect integration.
 - A mechanical page-flip animation (the Flip style is a live flip-inspired digital panel).
-- Per-widget accent/font/radius controls from the in-app preview editor.
+- Automatic adaptive sizing based on launcher grid; the launcher host controls actual widget dimensions. The font-size option changes clock text scale.
 - A completion sound, vibration or notification for the Timer widget. The countdown display works, but the inexact completion refresh can be delayed by power-saving modes.
 - Exact timer completion scheduling; this version does not request the user's Alarms & reminders special access.
 - Verified launcher screenshots, resizing behavior and physical-device acceptance.
@@ -48,9 +48,10 @@ The in-app gallery and configuration activity share a tested label-to-style mapp
 2. Open FitClock → Widgets → **Add to home screen**.
 3. Complete the launcher confirmation, check that the style selected in FitClock is preselected in the configuration screen, then save the widget.
 4. Check time/date changes, next-alarm changes, battery display and light/dark styling.
-5. Add the Timer widget, choose a duration, then test Start, Pause, Resume and Reset. Confirm countdown display and completion refresh; do not expect a sound or notification.
-6. Resize a widget, restart the device and confirm the installed widget returns.
-7. Tap each widget and confirm FitClock opens.
-8. Confirm the Steps setup tile does not display a fabricated count.
+5. In the configuration activity, try all four accent colours, three corner radii and three clock text sizes; toggle date visibility and switch between Warm Light and Graphite. Confirm each setting is independent per widget.
+6. Add the Timer widget, choose a duration, then test Start, Pause, Resume and Reset. Confirm countdown display and completion refresh; do not expect a sound or notification.
+7. Resize a widget, restart the device and confirm the installed widget returns.
+8. Tap each widget and confirm FitClock opens.
+9. Confirm the Steps setup tile does not display a fabricated count.
 
 CI can compile the provider, configuration activity, XML metadata and test APK, but the checklist above still requires launcher/device execution.
