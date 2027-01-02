@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 220" width="620" height="220">
+<rect width="620" height="220" rx="24" fill="#ECEBE7"/>
+<g transform="translate(22 22)">
+<rect width="70" height="70" rx="16" fill="#F3F3F3" stroke="#1C1C1C" stroke-width="2"/>
+<circle cx="54" cy="54" r="30" fill="#EA5A0C"/>
+<path d="M54 54 20 23" stroke="#1C1C1C" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M17 20 25 22 20 27Z" fill="#1C1C1C"/>
+<path d="M54 52V14" stroke="#1C1C1C" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="5" y="18" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#1C1C1C">10</text>
+<text x="0" y="90" font-family="Arial,sans-serif" font-size="11" fill="#8A8880">16 px preview scaled</text>
+</g>
+<g transform="translate(168 22)">
+<rect width="70" height="70" rx="16" fill="#F3F3F3" stroke="#1C1C1C" stroke-width="2"/>
+<circle cx="54" cy="54" r="30" fill="#EA5A0C"/>
+<path d="M54 54 20 23" stroke="#1C1C1C" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M17 20 25 22 20 27Z" fill="#1C1C1C"/>
+<path d="M54 52V14" stroke="#1C1C1C" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="5" y="18" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#1C1C1C">10</text>
+<text x="0" y="90" font-family="Arial,sans-serif" font-size="11" fill="#8A8880">32 px preview scaled</text>
+</g>
+<g transform="translate(314 22) scale(1.45)">
+<rect width="70" height="70" rx="16" fill="#F3F3F3" stroke="#1C1C1C" stroke-width="2"/>
+<circle cx="54" cy="54" r="30" fill="#EA5A0C"/>
+<path d="M54 54 20 23" stroke="#1C1C1C" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M17 20 25 22 20 27Z" fill="#1C1C1C"/>
+<path d="M54 52V14" stroke="#1C1C1C" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="5" y="18" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#1C1C1C">10</text>
+</g>
+<text x="314" y="172" font-family="Arial,sans-serif" font-size="12" fill="#8A8880">180 px preview scaled</text>
+<text x="474" y="58" font-family="Arial,sans-serif" font-size="28" font-weight="800" fill="#151515">Fit<tspan fill="#EA5A0C" font-weight="300">Clock</tspan></text>
+<text x="474" y="82" font-family="Arial,sans-serif" font-size="10" letter-spacing="2" fill="#8A8880">CLOCK · FITNESS · HABITS</text>
+</svg>

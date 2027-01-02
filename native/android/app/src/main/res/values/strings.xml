@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FitClock</string>
+    <string name="widget_name">FitClock</string>
+    <string name="widget_description">Configurable FitClock clock, alarm, battery and step setup widgets for your home screen.</string>
+    <string name="widget_accessibility">FitClock home-screen widget. Tap to open FitClock.</string>
+</resources>
