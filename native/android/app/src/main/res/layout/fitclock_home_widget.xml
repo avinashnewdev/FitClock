@@ -40,6 +40,23 @@
             android:textColor="#151515"
             android:textSize="34sp" />
 
+        <TextClock
+            android:id="@+id/widget_flip_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/fitclock_widget_flip_panel"
+            android:format12Hour="hh:mm"
+            android:format24Hour="HH:mm"
+            android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
+            android:paddingStart="13dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="13dp"
+            android:paddingBottom="8dp"
+            android:textColor="#FFFFFF"
+            android:textSize="29sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/widget_value"
             android:layout_width="match_parent"
@@ -78,4 +95,59 @@
         android:hand_hourTint="#151515"
         android:hand_minuteTint="#151515"
         android:visibility="gone" />
+
+    <FrameLayout
+        android:id="@+id/widget_roman"
+        android:layout_width="104dp"
+        android:layout_height="104dp"
+        android:visibility="gone">
+
+        <AnalogClock
+            android:id="@+id/widget_roman_analog"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:dialTint="#F2601F"
+            android:hand_hourTint="#151515"
+            android:hand_minuteTint="#151515" />
+
+        <TextView
+            android:id="@+id/roman_12"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:text="XII"
+            android:textColor="#151515"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/roman_3"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|end"
+            android:text="III"
+            android:textColor="#151515"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/roman_6"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:text="VI"
+            android:textColor="#151515"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/roman_9"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical|start"
+            android:text="IX"
+            android:textColor="#151515"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+    </FrameLayout>
 </LinearLayout>
