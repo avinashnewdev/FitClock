@@ -139,7 +139,8 @@ class FitClockWidgetConfigActivity : Activity() {
         val radiusGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
         listOf(14 to "Soft", 22 to "Classic", 30 to "Round").forEach { (radius, label) ->
             radiusGroup.addView(RadioButton(this).apply {
-                id = radius
+                id = View.generateViewId()
+                tag = radius
                 text = label
                 textSize = 13f
                 setTextColor(Color.rgb(30, 30, 30))
@@ -153,7 +154,8 @@ class FitClockWidgetConfigActivity : Activity() {
         val fontGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
         listOf(30 to "Small", 34 to "Medium", 42 to "Large").forEach { (size, label) ->
             fontGroup.addView(RadioButton(this).apply {
-                id = size
+                id = View.generateViewId()
+                tag = size
                 text = label
                 textSize = 13f
                 setTextColor(Color.rgb(30, 30, 30))
@@ -206,8 +208,10 @@ class FitClockWidgetConfigActivity : Activity() {
                     ?.tag as? String ?: requestedStyle
                 val accent = (accentGroup.findViewById<RadioButton>(accentGroup.checkedRadioButtonId)
                     ?.tag as? Int) ?: FitClockHomeWidgetProvider.DEFAULT_ACCENT
-                val radius = radiusGroup.checkedRadioButtonId.takeIf { it in setOf(14, 22, 30) } ?: 22
-                val fontSize = fontGroup.checkedRadioButtonId.takeIf { it in setOf(30, 34, 42) } ?: 34
+                val radius = (radiusGroup.findViewById<RadioButton>(radiusGroup.checkedRadioButtonId)
+                    ?.tag as? Int) ?: FitClockWidgetDesignerOptions.normalizeRadiusDp(22)
+                val fontSize = (fontGroup.findViewById<RadioButton>(fontGroup.checkedRadioButtonId)
+                    ?.tag as? Int) ?: FitClockWidgetDesignerOptions.normalizeFontSizeSp(34)
                 FitClockHomeWidgetProvider.updateWidget(
                     context = this@FitClockWidgetConfigActivity,
                     appWidgetId = appWidgetId,
