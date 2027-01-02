@@ -40,7 +40,7 @@ Each installed widget keeps its own style and Warm Light / Graphite appearance p
 - Exact timer completion scheduling; this version does not request the user's Alarms & reminders special access.
 - Verified launcher screenshots, resizing behavior and physical-device acceptance.
 
-The corresponding in-app previews may exist before their launcher implementation. The configuration activity lists only styles currently wired to the native widget provider.
+The in-app gallery and configuration activity share a tested label-to-style mapping; the Timer style is a functional widget countdown, while the separate in-app Timer screen remains a visual prototype.
 
 ## Device acceptance checklist
 
