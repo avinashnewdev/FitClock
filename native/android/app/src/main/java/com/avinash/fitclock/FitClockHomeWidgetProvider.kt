@@ -187,10 +187,6 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_root, clickIntent)
-            views.setContentDescription(
-                R.id.widget_root,
-                "FitClock " + style.replace('_', ' ') + " widget. Tap to open FitClock."
-            )
             return views
         }
 
