@@ -4,7 +4,7 @@
 
 FitClock now declares a real Android App Widget provider and a widget configuration activity. These are launcher widgets rendered by Android through `RemoteViews`; they are not just cards drawn inside the FitClock app.
 
-The Widgets screen contains an **Add to home screen** action. On launchers that support widget pinning, Android opens the normal placement/confirmation flow. If the launcher does not support in-app pinning, the app directs the user to the launcher's widget picker.
+The Widgets screen contains an **Add to home screen** action. On launchers that support widget pinning, Android opens its placement/confirmation flow. When pinning succeeds, the supplied success callback opens FitClock's configuration activity and carries the selected preview style into it. This is required because Android does not automatically open the provider's configuration activity for a `requestPinAppWidget()` request. If the launcher does not support in-app pinning, the app directs the user to the launcher's widget picker; provider metadata also declares the configuration activity for the manual picker flow.
 
 ## Available widget styles
 
@@ -13,6 +13,8 @@ The Widgets screen contains an **Add to home screen** action. On launchers that 
 | Digital clock | Large live time with date and FitClock label | Android `TextClock` and device date |
 | Minimal clock | Time and date with a reduced layout | Android `TextClock` and device date |
 | Analog clock | Native analog dial, date and FitClock label | Android `AnalogClock` |
+| Roman analog | Analog hands with XII / III / VI / IX numeral overlay | Android `AnalogClock` with native `RemoteViews` text overlays |
+| Flip-style digital | Live digital time in a dark flip-inspired display panel | Android `TextClock`; no mechanical flip animation |
 | Next alarm | Displays the next system alarm time/date or “No upcoming alarm” | Android `AlarmManager.getNextAlarmClock()` |
 | Battery | Displays battery percentage when the platform reports it | Android `BatteryManager` |
 | Steps setup | Explains that step tracking is not connected and opens FitClock when tapped | No fabricated step data |
@@ -31,8 +33,9 @@ Each installed widget keeps its own style and Warm Light / Graphite appearance p
 
 - Live step counting and Health Connect integration.
 - A working background timer widget.
-- Custom flip and Roman-numeral launcher widget layouts.
+- A mechanical page-flip animation (the Flip style is a live flip-inspired digital panel).
 - Per-widget accent/font/radius controls from the in-app preview editor.
+- A real timer/countdown launcher widget; the in-app Timer card is marked preview-only and does not create a fake countdown.
 - Verified launcher screenshots, resizing behavior and physical-device acceptance.
 
 The corresponding in-app previews may exist before their launcher implementation. The configuration activity lists only styles currently wired to the native widget provider.
@@ -41,7 +44,7 @@ The corresponding in-app previews may exist before their launcher implementation
 
 1. Install a debug APK on a physical Android device or emulator with a supported launcher.
 2. Open FitClock → Widgets → **Add to home screen**.
-3. Complete the launcher confirmation, select each available widget style and add it.
+3. Complete the launcher confirmation, check that the style selected in FitClock is preselected in the configuration screen, then save the widget.
 4. Check time/date changes, next-alarm changes, battery display and light/dark styling.
 5. Resize a widget, restart the device and confirm the installed widget returns.
 6. Tap each widget and confirm FitClock opens.
