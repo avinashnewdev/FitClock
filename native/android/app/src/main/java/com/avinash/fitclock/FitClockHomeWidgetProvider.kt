@@ -101,7 +101,7 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
                 if (style != null) putString(styleKey(appWidgetId), style)
                 if (darkTheme != null) putBoolean(darkKey(appWidgetId), darkTheme)
                 if (timerDurationMillis != null) {
-                    val safeDuration = timerDurationMillis.coerceIn(60_000L, 10_800_000L)
+                    val safeDuration = FitClockTimerMath.clampDurationMillis(timerDurationMillis)
                     putLong(timerDurationKey(appWidgetId), safeDuration)
                     putLong(timerRemainingKey(appWidgetId), safeDuration)
                     putBoolean(timerRunningKey(appWidgetId), false)
@@ -128,7 +128,7 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
 
             if (running) {
                 val endAt = preferences.getLong(timerEndKey(appWidgetId), 0L)
-                val remaining = (endAt - System.currentTimeMillis()).coerceAtLeast(0L)
+                val remaining = FitClockTimerMath.remainingMillis(endAt, System.currentTimeMillis())
                 cancelTimerCompletion(context, appWidgetId)
                 if (remaining == 0L) {
                     completeTimer(context, appWidgetId, endAt)
@@ -388,7 +388,7 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
             var finished = preferences.getBoolean(timerFinishedKey(appWidgetId), false)
             var remaining = if (running) {
                 val endAt = preferences.getLong(timerEndKey(appWidgetId), 0L)
-                (endAt - System.currentTimeMillis()).coerceAtLeast(0L)
+                FitClockTimerMath.remainingMillis(endAt, System.currentTimeMillis())
             } else {
                 preferences.getLong(timerRemainingKey(appWidgetId), duration)
             }
@@ -453,17 +453,8 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_timer_reset, resetPendingIntent)
         }
 
-        private fun formatDuration(milliseconds: Long): String {
-            val totalSeconds = ((milliseconds + 999L) / 1000L).coerceAtLeast(0L)
-            val hours = totalSeconds / 3600L
-            val minutes = (totalSeconds % 3600L) / 60L
-            val seconds = totalSeconds % 60L
-            return if (hours > 0L) {
-                String.format(Locale.getDefault(), "%d:%02d:%02d", hours, minutes, seconds)
-            } else {
-                String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
-            }
-        }
+        private fun formatDuration(milliseconds: Long): String =
+            FitClockTimerMath.formatDuration(milliseconds)
 
         private fun dateLabel(): String =
             SimpleDateFormat("EEE · d MMM", Locale.getDefault()).format(Date())
