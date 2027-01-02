@@ -39,6 +39,10 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
                 remove(timerRunningKey(id))
                 remove(timerEndKey(id))
                 remove(timerFinishedKey(id))
+                remove(accentKey(id))
+                remove(radiusKey(id))
+                remove(fontSizeKey(id))
+                remove(showDateKey(id))
             }
         }.apply()
         super.onDeleted(context, appWidgetIds)
@@ -82,13 +86,28 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
         private fun timerRunningKey(id: Int) = "timer_running_$id"
         private fun timerEndKey(id: Int) = "timer_end_$id"
         private fun timerFinishedKey(id: Int) = "timer_finished_$id"
+        private fun accentKey(id: Int) = "accent_$id"
+        private fun radiusKey(id: Int) = "radius_$id"
+        private fun fontSizeKey(id: Int) = "font_size_$id"
+        private fun showDateKey(id: Int) = "show_date_$id"
+
+        const val DEFAULT_ACCENT = 0xFFF2601F.toInt()
+        const val DEFAULT_RADIUS_DP = 22
+        const val DEFAULT_FONT_SIZE_SP = 34
+        val CLOCK_DATE_STYLES = setOf(
+            STYLE_DIGITAL, STYLE_MINIMAL, STYLE_ANALOG, STYLE_ROMAN, STYLE_FLIP
+        )
 
         fun updateWidget(
             context: Context,
             appWidgetId: Int,
             style: String? = null,
             darkTheme: Boolean? = null,
-            timerDurationMillis: Long? = null
+            timerDurationMillis: Long? = null,
+            accentColor: Int? = null,
+            cornerRadiusDp: Int? = null,
+            fontSizeSp: Int? = null,
+            showDate: Boolean? = null
         ) {
             if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
             val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
@@ -108,6 +127,10 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
                     putBoolean(timerFinishedKey(appWidgetId), false)
                     remove(timerEndKey(appWidgetId))
                 }
+                if (accentColor != null) putInt(accentKey(appWidgetId), accentColor)
+                if (cornerRadiusDp != null) putInt(radiusKey(appWidgetId), cornerRadiusDp.coerceIn(14, 30))
+                if (fontSizeSp != null) putInt(fontSizeKey(appWidgetId), fontSizeSp.coerceIn(28, 46))
+                if (showDate != null) putBoolean(showDateKey(appWidgetId), showDate)
             }.apply()
 
             val selectedStyle = preferences.getString(styleKey(appWidgetId), DEFAULT_STYLE)
@@ -232,6 +255,12 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
             pendingIntent.cancel()
         }
 
+        private fun widgetBackground(dark: Boolean, radiusDp: Int): Int = when (radiusDp) {
+            in 0..17 -> if (dark) R.drawable.fitclock_widget_background_dark_small else R.drawable.fitclock_widget_background_small
+            in 25..30 -> if (dark) R.drawable.fitclock_widget_background_dark_large else R.drawable.fitclock_widget_background_large
+            else -> if (dark) R.drawable.fitclock_widget_background_dark else R.drawable.fitclock_widget_background
+        }
+
         private fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val provider = ComponentName(context, FitClockHomeWidgetProvider::class.java)
@@ -247,13 +276,30 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.fitclock_home_widget)
             val ink = if (darkTheme) 0xFFF3F2EE.toInt() else 0xFF151515.toInt()
             val muted = if (darkTheme) 0xFFB0AEA6.toInt() else 0xFF77756E.toInt()
-            val background = if (darkTheme) {
-                R.drawable.fitclock_widget_background_dark
-            } else {
-                R.drawable.fitclock_widget_background
-            }
+            val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+            val accent = preferences.getInt(accentKey(appWidgetId), DEFAULT_ACCENT)
+            val radius = preferences.getInt(radiusKey(appWidgetId), DEFAULT_RADIUS_DP)
+            val fontSize = preferences.getInt(fontSizeKey(appWidgetId), DEFAULT_FONT_SIZE_SP)
+            val showDate = preferences.getBoolean(showDateKey(appWidgetId), true)
+            val background = widgetBackground(darkTheme, radius)
 
             views.setInt(R.id.widget_root, "setBackgroundResource", background)
+            views.setTextColor(R.id.widget_brand, accent)
+            views.setTextViewTextSize(R.id.widget_time, android.util.TypedValue.COMPLEX_UNIT_SP, fontSize.toFloat())
+            views.setTextViewTextSize(R.id.widget_flip_time, android.util.TypedValue.COMPLEX_UNIT_SP, (fontSize - 5).coerceAtLeast(24).toFloat())
+            views.setTextViewTextSize(R.id.widget_timer_chronometer, android.util.TypedValue.COMPLEX_UNIT_SP, (fontSize - 2).toFloat())
+            views.setTextViewTextSize(R.id.widget_value, android.util.TypedValue.COMPLEX_UNIT_SP, fontSize.toFloat())
+            views.setTextColor(R.id.widget_timer_toggle, 0xFFFFFFFF.toInt())
+            views.setInt(R.id.widget_timer_toggle, "setBackgroundColor", accent)
+            if (android.os.Build.VERSION.SDK_INT >= 31) {
+                val accentList = android.content.res.ColorStateList.valueOf(accent)
+                listOf(
+                    R.id.widget_analog_light, R.id.widget_analog_dark,
+                    R.id.widget_roman_analog_light, R.id.widget_roman_analog_dark
+                ).forEach { id ->
+                    views.setColorStateList(id, "setDialTintList", accentList)
+                }
+            }
             listOf(
                 R.id.widget_brand, R.id.widget_time, R.id.widget_flip_time,
                 R.id.widget_value, R.id.widget_subtitle, R.id.widget_detail,
@@ -361,6 +407,10 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_subtitle, dateLabel())
                     views.setTextViewText(R.id.widget_detail, "CLOCK · FITNESS · HABITS")
                 }
+            }
+
+            if (!showDate && style in CLOCK_DATE_STYLES) {
+                views.setViewVisibility(R.id.widget_subtitle, View.GONE)
             }
 
             val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
