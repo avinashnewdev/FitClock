@@ -1,5 +1,6 @@
 package com.avinash.fitclock
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -105,7 +106,7 @@ fun FitClockApp() {
                             "Habits" -> HabitsScreen(onAdd = { sheet = "habit" })
                             "Widgets" -> WidgetsScreen(
                                 onEdit = { sheet = "widget" },
-                                onPinWidget = { requestFitClockHomeWidget(widgetContext) }
+                                onPinWidget = { requestFitClockHomeWidget(widgetContext, selected) }
                             )
                             "Settings" -> SettingsScreen(
                                 dark = dark,
@@ -155,7 +156,7 @@ fun FitClockApp() {
     }
 }
 
-private fun requestFitClockHomeWidget(context: Context) {
+private fun requestFitClockHomeWidget(context: Context, previewStyle: String) {
     val manager = AppWidgetManager.getInstance(context)
     val provider = ComponentName(context, FitClockHomeWidgetProvider::class.java)
     if (!manager.isRequestPinAppWidgetSupported) {
@@ -166,9 +167,37 @@ private fun requestFitClockHomeWidget(context: Context) {
         ).show()
         return
     }
-    val accepted = manager.requestPinAppWidget(provider, null, null)
+    val requestedStyle = when (previewStyle) {
+        "Digital" -> FitClockHomeWidgetProvider.STYLE_DIGITAL
+        "Minimal" -> FitClockHomeWidgetProvider.STYLE_MINIMAL
+        "Analog" -> FitClockHomeWidgetProvider.STYLE_ANALOG
+        "Flip" -> FitClockHomeWidgetProvider.STYLE_FLIP
+        "Roman" -> FitClockHomeWidgetProvider.STYLE_ROMAN
+        "Steps" -> FitClockHomeWidgetProvider.STYLE_STEPS
+        "Next alarm" -> FitClockHomeWidgetProvider.STYLE_NEXT_ALARM
+        "Battery" -> FitClockHomeWidgetProvider.STYLE_BATTERY
+        else -> null
+    }
+    if (requestedStyle == null) {
+        Toast.makeText(
+            context,
+            "The timer launcher widget is not ready yet. Choose another widget style.",
+            Toast.LENGTH_LONG
+        ).show()
+        return
+    }
+    val configIntent = Intent(context, FitClockWidgetConfigActivity::class.java).apply {
+        putExtra(FitClockHomeWidgetProvider.EXTRA_REQUESTED_STYLE, requestedStyle)
+    }
+    val configCallback = PendingIntent.getActivity(
+        context,
+        requestedStyle.hashCode(),
+        configIntent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+    )
+    val accepted = manager.requestPinAppWidget(provider, null, configCallback)
     val message = if (accepted) {
-        "Confirm the FitClock widget on your home screen."
+        "Confirm the widget placement. FitClock will open its style settings next."
     } else {
         "Your launcher did not accept the widget request. Use its widget picker."
     }
@@ -889,7 +918,7 @@ private fun WidgetsScreen(onEdit: () -> Unit, onPinWidget: () -> Unit) {
             WidgetPreview("Flip", selected == "Flip", "09 41", "FRI · 01 JAN") { selected = "Flip" }
             WidgetPreview("Roman", selected == "Roman", "IX: XLI", "CLASSIC FACE") { selected = "Roman" }
             WidgetPreview("Next alarm", selected == "Next alarm", "06:30", "MORNING ROUTINE") { selected = "Next alarm" }
-            WidgetPreview("Timer", selected == "Timer", "00:15", "READY") { selected = "Timer" }
+            WidgetPreview("Timer", selected == "Timer", "00:15", "PREVIEW ONLY") { selected = "Timer" }
             WidgetPreview("Battery", selected == "Battery", "84%", "DEVICE POWER") { selected = "Battery" }
         }
         SectionHeading("Widget designer", "Customise the look")
