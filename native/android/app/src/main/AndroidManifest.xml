@@ -27,6 +27,10 @@
             </intent-filter>
         </activity>
         <receiver
+            android:name=".FitClockTimerActionReceiver"
+            android:enabled="true"
+            android:exported="false" />
+        <receiver
             android:name=".FitClockHomeWidgetProvider"
             android:exported="true"
             android:label="@string/widget_name">
