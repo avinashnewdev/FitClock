@@ -93,6 +93,7 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
             if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
             val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
             val previousStyle = preferences.getString(styleKey(appWidgetId), DEFAULT_STYLE)
+            if (timerDurationMillis != null) cancelTimerCompletion(context, appWidgetId)
             if (style != null && previousStyle == STYLE_TIMER && style != STYLE_TIMER) {
                 resetTimerState(context, appWidgetId, preferences)
             }
