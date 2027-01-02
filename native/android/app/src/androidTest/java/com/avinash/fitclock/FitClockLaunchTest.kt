@@ -5,6 +5,10 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -32,6 +36,24 @@ class FitClockLaunchTest {
         composeRule.onNodeWithTag("nav-widgets").performClick()
         composeRule.onNodeWithText("Real Android launcher widget").assertIsDisplayed()
         composeRule.onNodeWithText("Add to home screen").assertIsDisplayed()
+    }
+    @Test
+    fun launcherWidgetProviderAndConfigurationActivityAreRegistered() {
+        val context = composeRule.activity
+        val receiver = context.packageManager.getReceiverInfo(
+            ComponentName(context, FitClockHomeWidgetProvider::class.java),
+            PackageManager.GET_META_DATA
+        )
+        assertTrue(receiver.enabled)
+        assertTrue(receiver.exported)
+        assertNotNull(receiver.metaData?.getInt("android.appwidget.provider"))
+
+        val configActivity = context.packageManager.getActivityInfo(
+            ComponentName(context, FitClockWidgetConfigActivity::class.java),
+            0
+        )
+        assertTrue(configActivity.enabled)
+        assertTrue(configActivity.exported)
     }
 }
 
