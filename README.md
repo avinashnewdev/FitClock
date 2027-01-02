@@ -25,7 +25,7 @@
 
 **FitClock** brings time tools, daily movement and habit tracking together in one calm, minimal interface. This repository preserves the original HTML reference and brand artwork and contains a native Android implementation workspace built with **Kotlin + Jetpack Compose**.
 
-> **Current milestone: Native Android visual prototype — build verified, product not yet release-complete.** The interface screens and preview interactions are present. Production alarm scheduling, background timers, health/sensor integrations, persistent data and other device services are still separate implementation work.
+> **Current milestone: Native Android visual prototype with real launcher-widget support in source — runtime acceptance pending.** The interface screens and preview interactions are present. Digital, minimal and analog clock widgets, a system next-alarm widget, a battery widget and a clearly labelled step-tracking setup widget are being added through Android App Widgets. Production alarm scheduling, background timers, live step sensors/Health Connect, persistent app data and other device services are still separate implementation work.
 
 ## Native Android build
 
@@ -40,7 +40,7 @@ The latest recorded GitHub Actions run completed successfully for the native And
 - Artifact SHA-256: `a652224f8c4b95c3db239cbe25598544f2b48b585907747bbd26d7260b2981fe`.
 - The recorded artifact expires on **15 January 2027**.
 
-The successful workflow completed Android resource processing, Kotlin compilation, debug APK assembly, lint and Android instrumentation-test APK compilation. The current JVM unit-test task reports `NO-SOURCE`; the instrumentation tests were compiled but have **not** yet been run on an emulator or physical device. This is a debug build, not a signed production release.
+The earlier baseline workflow completed Android resource processing, Kotlin compilation, debug APK assembly, lint and Android instrumentation-test APK compilation. The new launcher-widget implementation has its own CI run pending. The current JVM unit-test task reports `NO-SOURCE`; the instrumentation tests were compiled but have **not** yet been run on an emulator or physical device. This is a debug build, not a signed production release.
 
 </details>
 
@@ -59,11 +59,11 @@ The successful workflow completed Android resource processing, Kotlin compilatio
 | Fitness | Body profile, BMI, workout selection, history and weekly calorie chart |
 | Calendar | Month grid, event dots, selected day, event list and event-sheet preview |
 | Habits | Daily progress, 30-day status grid, categories, streaks and habit cards |
-| Widgets | Nine sample widget styles and an editor preview |
+| Widgets | Nine style previews plus configurable Android home-screen widgets: digital/minimal/analog clock, next alarm, battery and step-tracking setup state |
 | Settings | Light/dark appearance, accent, tools, preferences and data actions |
 | Shared UI | Cards, chips, segmented controls, switches, sliders, steppers, dropdown, toast and modal/bottom-sheet previews |
 
-The six main mobile navigation areas are Clock, Calendar, Fitness, Habits, Widgets and Settings. Alarm, Timer and Stopwatch are opened from Clock; Steps is opened from Fitness.
+The six main mobile navigation areas are Clock, Calendar, Fitness, Habits, Widgets and Settings. Alarm, Timer and Stopwatch are opened from Clock; Steps is opened from Fitness. On the Widgets screen, **Add to home screen** asks a supported Android launcher to pin a widget; the widget configuration screen lets the user choose its style and warm-light/graphite appearance. The next-alarm tile reads Android’s system next-alarm setting. The step widget deliberately says tracking is not connected rather than showing a fake step count.
 
 ### Design and brand files
 
@@ -91,8 +91,8 @@ FitClock/
 │       ├── app/
 │       │   └── src/
 │       │       ├── main/
-│       │       │   ├── java/       # Native screens and theme
-│       │       │   ├── res/        # Android manifest, strings and launcher icon
+│       │       │   ├── java/       # Native screens, theme, widget provider and config activity
+│       │       │   ├── res/        # Android manifest, launcher icon and RemoteViews widget layouts
 │       │       │   └── assets/     # Original FitClock SVG copies
 │       │       └── androidTest/    # Compose UI smoke tests
 │       ├── gradle/
@@ -154,6 +154,12 @@ To install a locally built APK with Android Debug Bridge:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## Android home-screen widgets
+
+The app registers an Android `AppWidgetProvider` and offers a launcher pin request from the Widgets screen. The widget uses platform `RemoteViews` rather than an in-app mock: `TextClock` updates the time, `AnalogClock` supplies the analog face, Android `AlarmManager` supplies the next scheduled alarm, and `BatteryManager` supplies the battery percentage. Each placed widget has its own style and light/dark preference. The widget refreshes on time/date/time-zone and next-alarm changes, after reboot/app replacement, and through the platform 30-minute periodic update. Tap a widget to open FitClock. The step style is a setup-state placeholder until real sensor/Health Connect step data is implemented.
+
+See [home-screen widget implementation notes](./docs/HOME_SCREEN_WIDGETS.md).
+
 ## Design direction
 
 The Android visual prototype follows the supplied FitClock design brief:
@@ -181,7 +187,9 @@ This milestone is a **visual prototype**, not a claim that every feature in the 
 | Real alarm scheduling and background timers | Not implemented in this visual milestone |
 | Real step counting, sensors and Health Connect | Not implemented in this visual milestone |
 | Notification delivery and persistent app data | Not implemented in this visual milestone |
-| Android home-screen widgets and service integrations | Not implemented in this visual milestone |
+| Android launcher widget framework and pin/configuration flow | Implemented in source; launcher/device acceptance pending |
+| Live step sensor/Health Connect data inside the step widget | Not implemented; widget shows setup-needed state |
+| Alarm/timer scheduling, persistent data and other service integrations | Not implemented in this visual milestone |
 | TalkBack, device acceptance and release signing | Pending |
 | Web desktop/tablet application | Design-reference scope only; not implemented in this Android project |
 
