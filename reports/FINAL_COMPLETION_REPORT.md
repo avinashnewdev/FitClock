@@ -41,3 +41,12 @@ GitHub-hosted Actions was used for the successful Android build. The authoring e
 
 ## Source protection and release status
 All original root-level HTML and SVG files remain unchanged. Native changes and this README are on `native-android/fitclock-v1` and Draft PR #1; `main` has not been modified. The repository contains the native source project, resources, tests, wrapper, design assets and documentation. The generated debug APK is retained as a GitHub Actions artifact rather than committed as a source file. No production release is claimed.
+
+
+## Home-screen widget implementation update — 2 January 2027
+
+The native branch now includes an Android `AppWidgetProvider`, `RemoteViews` widget layout, App Widget metadata, a per-widget configuration activity and an in-app launcher pin request. Implemented launcher styles are Digital, Minimal, Analog, Next Alarm, Battery and a Steps setup-state tile. Style/theme selections are saved per widget ID; click-through opens FitClock.
+
+The provider refreshes for time/date/time-zone and next-alarm changes, after reboot/app replacement, and via Android's 30-minute periodic widget update. The Steps tile explicitly says tracking is not connected; it does not invent step counts.
+
+**Not yet verified:** this is a source-level implementation until the new CI run completes and the widget is placed, resized and exercised in an emulator/physical launcher. Background timer widget, real step sensors/Health Connect, flip/Roman launcher styles, and full designer controls remain outstanding. See [HOME_SCREEN_WIDGETS.md](../docs/HOME_SCREEN_WIDGETS.md).
