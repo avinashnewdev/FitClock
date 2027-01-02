@@ -91,7 +91,7 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
         private fun fontSizeKey(id: Int) = "font_size_$id"
         private fun showDateKey(id: Int) = "show_date_$id"
 
-        const val DEFAULT_ACCENT = 0xFFF2601F.toInt()
+        const val DEFAULT_ACCENT = FitClockWidgetDesignerOptions.ACCENT_ORANGE
         const val DEFAULT_RADIUS_DP = 22
         const val DEFAULT_FONT_SIZE_SP = 34
         val CLOCK_DATE_STYLES = setOf(
@@ -127,9 +127,9 @@ class FitClockHomeWidgetProvider : AppWidgetProvider() {
                     putBoolean(timerFinishedKey(appWidgetId), false)
                     remove(timerEndKey(appWidgetId))
                 }
-                if (accentColor != null) putInt(accentKey(appWidgetId), accentColor)
-                if (cornerRadiusDp != null) putInt(radiusKey(appWidgetId), cornerRadiusDp.coerceIn(14, 30))
-                if (fontSizeSp != null) putInt(fontSizeKey(appWidgetId), fontSizeSp.coerceIn(28, 46))
+                if (accentColor != null) putInt(accentKey(appWidgetId), FitClockWidgetDesignerOptions.normalizeAccent(accentColor))
+                if (cornerRadiusDp != null) putInt(radiusKey(appWidgetId), FitClockWidgetDesignerOptions.normalizeRadiusDp(cornerRadiusDp))
+                if (fontSizeSp != null) putInt(fontSizeKey(appWidgetId), FitClockWidgetDesignerOptions.normalizeFontSizeSp(fontSizeSp))
                 if (showDate != null) putBoolean(showDateKey(appWidgetId), showDate)
             }.apply()
 
