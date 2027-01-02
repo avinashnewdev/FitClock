@@ -916,7 +916,7 @@ private fun WidgetsScreen(onEdit: () -> Unit, onPinWidget: (String) -> Unit) {
         }
         SectionHeading("Widget designer", "Customise the look")
         FitCard {
-            Text("Selected widget · §{selected}", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("Selected widget · $selected", fontSize = 16.sp, fontWeight = FontWeight.Bold)
             Text("Preview size", color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 ChoiceChip("Small", true) {}
