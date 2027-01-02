@@ -116,10 +116,10 @@ class FitClockWidgetConfigActivity : Activity() {
 
         addSectionTitle(root, "ACCENT COLOUR")
         val accentOptions = listOf(
-            AccentOption("FitClock Orange", Color.rgb(242, 96, 31)),
-            AccentOption("Ocean Blue", Color.rgb(61, 115, 205)),
-            AccentOption("Forest Green", Color.rgb(34, 139, 104)),
-            AccentOption("Violet", Color.rgb(132, 88, 184))
+            AccentOption("FitClock Orange", FitClockWidgetDesignerOptions.ACCENT_ORANGE),
+            AccentOption("Ocean Blue", FitClockWidgetDesignerOptions.ACCENT_BLUE),
+            AccentOption("Forest Green", FitClockWidgetDesignerOptions.ACCENT_GREEN),
+            AccentOption("Violet", FitClockWidgetDesignerOptions.ACCENT_VIOLET)
         )
         val accentGroup = RadioGroup(this).apply { orientation = RadioGroup.VERTICAL }
         accentOptions.forEach { option ->
