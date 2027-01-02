@@ -30,6 +30,10 @@ class FitClockWidgetConfigActivity : Activity() {
             return
         }
 
+        val requestedStyle = intent.getStringExtra(
+            FitClockHomeWidgetProvider.EXTRA_REQUESTED_STYLE
+        ) ?: FitClockHomeWidgetProvider.STYLE_DIGITAL
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
@@ -43,7 +47,7 @@ class FitClockWidgetConfigActivity : Activity() {
             typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.BOLD)
         }, matchWidthWrap())
         root.addView(TextView(this).apply {
-            text = "Choose what appears on your home screen."
+            text = "Choose a home-screen style and appearance."
             textSize = 14f
             setTextColor(Color.rgb(110, 108, 101))
             setPadding(0, dp(6), 0, dp(16))
@@ -55,11 +59,13 @@ class FitClockWidgetConfigActivity : Activity() {
             "Digital clock" to FitClockHomeWidgetProvider.STYLE_DIGITAL,
             "Minimal clock" to FitClockHomeWidgetProvider.STYLE_MINIMAL,
             "Analog clock" to FitClockHomeWidgetProvider.STYLE_ANALOG,
+            "Roman analog" to FitClockHomeWidgetProvider.STYLE_ROMAN,
+            "Flip-style digital" to FitClockHomeWidgetProvider.STYLE_FLIP,
             "Next alarm" to FitClockHomeWidgetProvider.STYLE_NEXT_ALARM,
             "Battery" to FitClockHomeWidgetProvider.STYLE_BATTERY,
             "Steps · setup required" to FitClockHomeWidgetProvider.STYLE_STEPS
         )
-        styles.forEachIndexed { index, item ->
+        styles.forEach { item ->
             styleGroup.addView(RadioButton(this).apply {
                 id = View.generateViewId()
                 tag = item.second
@@ -68,16 +74,17 @@ class FitClockWidgetConfigActivity : Activity() {
                 setTextColor(Color.rgb(30, 30, 30))
                 buttonTintList = ColorStateList.valueOf(Color.rgb(242, 96, 31))
                 setPadding(0, dp(4), 0, dp(4))
-                if (index == 0) isChecked = true
+                isChecked = item.second == requestedStyle
             })
         }
         root.addView(styleGroup, matchWidthWrap())
 
         addSectionTitle(root, "WIDGET APPEARANCE")
         val themeGroup = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
+        val lightId = View.generateViewId()
         val darkId = View.generateViewId()
         themeGroup.addView(RadioButton(this).apply {
-            id = View.generateViewId()
+            id = lightId
             text = "Warm light"
             textSize = 14f
             setTextColor(Color.rgb(30, 30, 30))
@@ -94,22 +101,24 @@ class FitClockWidgetConfigActivity : Activity() {
         root.addView(themeGroup, matchWidthWrap())
 
         root.addView(Button(this).apply {
-            text = "Add to home screen"
+            text = "Save widget"
             textSize = 14f
             setTextColor(Color.WHITE)
             backgroundTintList = ColorStateList.valueOf(Color.rgb(242, 96, 31))
             isAllCaps = false
             setOnClickListener {
                 val selected = styleGroup.findViewById<RadioButton>(styleGroup.checkedRadioButtonId)
-                    ?.tag as? String ?: FitClockHomeWidgetProvider.STYLE_DIGITAL
+                    ?.tag as? String ?: requestedStyle
                 FitClockHomeWidgetProvider.updateWidget(
                     context = this@FitClockWidgetConfigActivity,
                     appWidgetId = appWidgetId,
                     style = selected,
                     darkTheme = themeGroup.checkedRadioButtonId == darkId
                 )
-                val result = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                setResult(RESULT_OK, result)
+                setResult(
+                    RESULT_OK,
+                    Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                )
                 finish()
             }
         }, matchWidthWrap().apply { topMargin = dp(22) })
